@@ -76,6 +76,7 @@ def generate_initial_samples(id_init_sample):
 
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
+    initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
     num_replications=5
     output_dir_init="initial_output/"
     dtype=torch.double

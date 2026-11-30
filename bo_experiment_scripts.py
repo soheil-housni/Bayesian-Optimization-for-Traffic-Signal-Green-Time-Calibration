@@ -78,6 +78,7 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,scaled=False
     lower_bounds=[5]*x_dim
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
+    initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
     upper_bounds=get_upper_bounds(initial_tl_df)
     bounds=torch.tensor(
         [lower_bounds,
@@ -153,6 +154,7 @@ def run_msr(method,id_init_sample,initial_length_scale_value,rs,scaled=True):
     lower_bounds=[5]*x_dim
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
+    initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
     upper_bounds=get_upper_bounds(initial_tl_df)
     bounds=torch.tensor(
         [lower_bounds,
@@ -232,6 +234,7 @@ def run_turbo(method,id_init_sample,initial_length_scale_value,rs,scaled=False):
     lower_bounds=[5]*x_dim
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
+    initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
     upper_bounds=get_upper_bounds(initial_tl_df)
     bounds=torch.tensor(
         [lower_bounds,
@@ -324,6 +327,7 @@ def run_turbo_ei(method,id_init_sample,initial_length_scale_value,rs,scaled=Fals
     lower_bounds=[5]*x_dim
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
+    initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
     upper_bounds=get_upper_bounds(initial_tl_df)
     bounds=torch.tensor(
         [lower_bounds,
