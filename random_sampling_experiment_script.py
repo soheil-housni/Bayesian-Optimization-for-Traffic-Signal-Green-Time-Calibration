@@ -66,6 +66,7 @@ def run_random_sampling(rs):
 
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
+    initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
     df_gt=pd.read_csv("./gt_data/df_gt_InTAS.csv")
     x_dim=98
     lower_bounds=[5]*x_dim

@@ -65,6 +65,12 @@ logs/*
 final_BO_output/
 final_BO_output/*
 
+turbo_states_logs/*
+turbo_states_logs/
+
+turbo_hp_logs/*
+turbo_hp_logs/
+
 *.tripinfo.xml
 *.summary.xml
 *.netstate.xml

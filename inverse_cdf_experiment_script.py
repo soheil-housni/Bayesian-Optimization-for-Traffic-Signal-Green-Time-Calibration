@@ -66,6 +66,7 @@ def run_inverse_cdf(rs):
 
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
+    initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
     df_gt=pd.read_csv("./gt_data/df_gt_InTAS.csv")
     route_green_time_accessor=GetRouteGreenTime(net_file=net_xml,initial_tl_df=initial_tl_df)
     x_dim=98

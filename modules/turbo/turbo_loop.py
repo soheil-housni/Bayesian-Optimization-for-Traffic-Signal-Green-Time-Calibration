@@ -110,7 +110,7 @@ class TurboLoop():
                 "batch_size":tr_state.batch_size
             }
 
-            torch.save(state_dict,f"./turbo_states_logs_2/tr_{tr_id}_i_-1_{annotation}_rs_{rs}_tr_state_dict.pt")
+            torch.save(state_dict,f"./turbo_states_logs/tr_{tr_id}_i_-1_{annotation}_rs_{rs}_tr_state_dict.pt")
 
         hyperparams_dict={
             "raw_lengthscale":[],
@@ -300,14 +300,14 @@ class TurboLoop():
                             "constant_mean":tr_state.tr_gp_model.mean_module.constant
                             }
 
-                torch.save(state_dict,f"./turbo_states_logs_2/tr_{tr_id}_i_{i}_{annotation}_rs_{rs}_tr_state_dict.pt")
+                torch.save(state_dict,f"./turbo_states_logs/tr_{tr_id}_i_{i}_{annotation}_rs_{rs}_tr_state_dict.pt")
 
-        torch.save(hyperparams_dict,f"./turbo_hp_logs/tr_{tr_id}_i_{i}_{annotation}_rs_{rs}_tr_hp_dict.pt")
+        torch.save(hyperparams_dict,f"./hp_logs/tr_{tr_id}_i_{i}_{annotation}_rs_{rs}_tr_hp_dict.pt")
         for n in range(len(self.TR_turbo_states)):
             tr_state=self.TR_turbo_states[n]
             tr_id=tr_state.tr_id
             tr_df=tr_state.tr_df
-            tr_df.to_csv(f"final_turbo_output_2/turbo_tr_{tr_id}_{annotation}_rs_{rs}_training.csv")
+            tr_df.to_csv(f"final_BO_output/turbo_tr_{tr_id}_{annotation}_rs_{rs}_training.csv")
             print("DF OUTPUT GENERATED")
             
 
