@@ -4,6 +4,7 @@ from modules.bo import optimize_acqf_and_get_observation,BOLoop,InitialSamples
 from modules.msr import raasp_ic_generator,RAASP_sampler
 from modules.sumo import create_initial_tl_df,check_feasibility,update_green_times,ErrorFunctionRouteVersion,SumoSimulation,get_upper_bounds
 import sumolib
+from modules.gp import InitaliseGPModel
 from lxml import etree
 import torch
 import sympy as sp
@@ -124,6 +125,8 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,scaled=False
         corridors_df=corridors_df
     )
 
+    gp_initializer=InitaliseGPModel(nu=2.5)
+
     BO_instance=BOLoop(niter=niter,
                     init_df=init_df,
                     output_dir=output_dir,
@@ -136,6 +139,7 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,scaled=False
                     raw_samples=raw_samples,
                     batch_size=batch_size,
                     initial_tl_df=initial_tl_df,
+                    gp_initializer=gp_initializer
                     )
 
 
@@ -202,6 +206,7 @@ def run_msr(method,id_init_sample,initial_length_scale_value,rs,scaled=True):
         corridors_df=corridors_df
     )
 
+    gp_initializer=InitaliseGPModel(nu=2.5)
     
     BO_instance=BOLoop(niter=niter,
                     init_df=init_df,
@@ -215,7 +220,8 @@ def run_msr(method,id_init_sample,initial_length_scale_value,rs,scaled=True):
                     raw_samples=raw_samples,
                     batch_size=batch_size,
                     initial_tl_df=initial_tl_df,
-                    RAASP_sampler=raasp_sampler)
+                    RAASP_sampler=raasp_sampler,
+                    gp_initializer=gp_initializer)
     
     BO_instance.run_loop(version="MSR",initial_length_scale_value=initial_length_scale_value*np.sqrt(x_dim),rs=rs,annotation=annotation,num_replications=num_replications)
 
@@ -292,6 +298,8 @@ def run_turbo(method,id_init_sample,initial_length_scale_value,rs,scaled=False):
     trust_region_initial_y_list=[trust_region_initial_y_list]
     trust_region_initial_x_norm_list=[trust_region_initial_x_norm_list]
 
+    gp_initializer=InitaliseGPModel(nu=2.5)
+
     torbo_bo_launcher=TurboLoop(
         n_trust_regions=n_trust_regions,
         dim=x_dim,
@@ -304,7 +312,8 @@ def run_turbo(method,id_init_sample,initial_length_scale_value,rs,scaled=False):
         niter=niter,
         bounds=bounds,
         output_dir=output_dir,
-        ei=False
+        ei=False,
+        gp_initializer=gp_initializer
     )
 
 

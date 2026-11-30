@@ -111,6 +111,11 @@ inverse_cdf_output/*
 random_sampling_output/
 random_sampling_output*
 
+inverse_cdf_final_output/*
+inverse_cdf_final_output/
+random_sampling_final_output/*
+random_sampling_final_output/
+
 !additional_gt.xml
 !additional.xml
 !InTAS_gt.sumocfg
