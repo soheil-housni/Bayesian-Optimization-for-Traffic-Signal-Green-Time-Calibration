@@ -1,6 +1,6 @@
 #!/bin/bash
 
-#SBATCH --job-name=vanilla_scaled
+#SBATCH --job-name=only_fA_linear_regression_linear_regression
 #SBATCH --time=25:00:00
 #SBATCH --mem=64G
 #SBATCH --cpus-per-task=6

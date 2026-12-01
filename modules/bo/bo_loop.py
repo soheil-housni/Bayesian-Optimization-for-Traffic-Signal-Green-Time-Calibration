@@ -112,7 +112,9 @@ class BOLoop():
                 hyperparams_dict["raw_amplitude"].append(gp_model.covar_module.raw_outputscale)
                 hyperparams_dict["noise"].append(gp_model.likelihood.noise)
                 hyperparams_dict["raw_noise"].append(gp_model.likelihood.noise_covar.raw_noise)
-                hyperparams_dict["constant_mean"].append(gp_model.mean_module.constant)
+                if (mean_name=="ConstantMean") or( mean_name is None):
+                    hyperparams_dict["constant_mean"].append(gp_model.mean_module.constant)
+
             try:
                 fit_gpytorch_mll(gp_mll)
                 hyperparams_dict["raw_lengthscale"].append(gp_model.covar_module.base_kernel.raw_lengthscale)
@@ -121,7 +123,8 @@ class BOLoop():
                 hyperparams_dict["raw_amplitude"].append(gp_model.covar_module.raw_outputscale)
                 hyperparams_dict["noise"].append(gp_model.likelihood.noise)
                 hyperparams_dict["raw_noise"].append(gp_model.likelihood.noise_covar.raw_noise)
-                hyperparams_dict["constant_mean"].append(gp_model.mean_module.constant)
+                if (mean_name=="ConstantMean") or( mean_name is None):
+                    hyperparams_dict["constant_mean"].append(gp_model.mean_module.constant)
 
             except:
                 print(f'***** CAREFUL ****** kernel was not able to fit GP based at epoch {i}, skipping this epoch. Keep in mind for final numerical analysis of results')
