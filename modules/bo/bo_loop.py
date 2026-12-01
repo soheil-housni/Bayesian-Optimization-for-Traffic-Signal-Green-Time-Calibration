@@ -78,7 +78,7 @@ class BOLoop():
             train_X= torch.tensor(df[[f"gt_{i}" for i in range(self.x_dim)]].values.copy())
             train_X_norm = normalize(train_X,self.bounds)
             train_X_norm=train_X_norm.to(self.dtype)
-            train_Y = -torch.from_numpy(df[["loss_estimate"]].values)
+            train_Y = -torch.tensor(df[["loss_estimate"]].values.copy())
             train_Y=train_Y.to(self.dtype)
 
             Y_train_mean=train_Y.mean(dim=0).item()
@@ -91,7 +91,7 @@ class BOLoop():
             top_df=df.copy()
             n_obs=len(top_df)
             top_df=top_df.nsmallest(int(np.ceil((5/100)*n_obs)),columns="loss_estimate")
-            top_x=torch.from_numpy(top_df[[f"gt_{i}" for i in range(self.x_dim)]].values)
+            top_x=torch.tensor(top_df[[f"gt_{i}" for i in range(self.x_dim)]].values.copy())
             top_x_norm=normalize(top_x,self.bounds)
 
             best_value.append(best_y)
