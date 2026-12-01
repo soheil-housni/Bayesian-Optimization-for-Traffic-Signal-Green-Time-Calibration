@@ -75,7 +75,7 @@ class BOLoop():
         for i in range(self.niter):
             df = self.init_df if i == 0 else df
             n_obs = df.shape[0]
-            train_X= torch.from_numpy(df[[f"gt_{i}" for i in range(self.x_dim)]].values)
+            train_X= torch.tensor(df[[f"gt_{i}" for i in range(self.x_dim)]].values.copy())
             train_X_norm = normalize(train_X,self.bounds)
             train_X_norm=train_X_norm.to(self.dtype)
             train_Y = -torch.from_numpy(df[["loss_estimate"]].values)
