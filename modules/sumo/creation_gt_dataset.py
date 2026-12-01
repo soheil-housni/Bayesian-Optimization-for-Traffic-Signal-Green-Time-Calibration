@@ -45,6 +45,9 @@ def create_gt_dataset(
         #corridors_df_copy["route_average_traveltime"]=corridors_df_copy.apply(get_route_average_traveltime,args=(vehroute_df,),axis=1)
         df_sim=pd.read_csv(f"{output_dir}{epoch_index}_{rep}_InTAS.travel_times.csv")
         tt_dict_gt = df_sim.set_index("edge_id")["traveltime"].to_dict()
+        corridors_df_copy["verif"]=corridors_df_copy["route"].apply(filtering,args=(df_sim,))
+        corridors_df_copy=corridors_df_copy[corridors_df_copy["verif"]]
+
         corridors_df_copy["route_average_traveltime"]=corridors_df_copy.apply(extract_route_traveltime,args=(tt_dict_gt,),axis=1)
         corridors_df_copy=corridors_df_copy.dropna(subset=["route_average_traveltime"])
 
@@ -69,3 +72,10 @@ def extract_route_traveltime(row,tt_dict):
     for edge in route:
         route_traveltime.append(tt_dict[edge])
     return np.sum(route_traveltime)
+
+def filtering(route,df_sim):
+    verif=True
+    for edge in route:
+        if edge not in df_sim["edge_id"].values:
+            verif=False
+    return verif

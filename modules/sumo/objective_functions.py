@@ -36,6 +36,8 @@ def run_single_rep_error(rep,
        corridors_df_sim=corridors_df.copy()
 
        corridors_df_sim.to_csv(f"./{output_dir}{epoch_index}_{rep}_corridors_df_copy.csv")
+       corridors_df_sim["verif"]=corridors_df_sim["route"].apply(filtering,args=(df_sim,))
+       corridors_df_sim=corridors_df_sim[corridors_df_sim["verif"]]
 
        #corridors_df_sim["route_average_traveltime"]=corridors_df_sim.apply(get_route_average_traveltime,args=(vehroute_df,),axis=1)
        corridors_df_sim["route_average_traveltime"]=corridors_df_sim.apply(extract_route_traveltime,args=(tt_dict_sim,),axis=1)
@@ -117,3 +119,11 @@ def extract_route_traveltime(row,tt_dict):
     for edge in route:
         route_traveltime.append(tt_dict[edge])
     return np.sum(route_traveltime)
+
+
+def filtering(route,df_sim):
+    verif=True
+    for edge in route:
+        if edge not in df_sim["edge_id"].values:
+            verif=False
+    return verif
