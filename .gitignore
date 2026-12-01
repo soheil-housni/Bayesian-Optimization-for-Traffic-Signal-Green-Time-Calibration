@@ -116,6 +116,15 @@ inverse_cdf_final_output/
 random_sampling_final_output/*
 random_sampling_final_output/
 
+correct_bounds_final_BO_Output/*
+correct_bounds_final_BO_Output/
+
+vehroute_results/*
+vehroute_results/
+
+vehroute savings/*
+vehroute savings/
+
 !additional_gt.xml
 !additional.xml
 !InTAS_gt.sumocfg

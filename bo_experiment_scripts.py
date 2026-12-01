@@ -394,6 +394,8 @@ def run_turbo_ei(method,id_init_sample,initial_length_scale_value,rs,scaled=Fals
     trust_region_initial_y_list=[trust_region_initial_y_list]
     trust_region_initial_x_norm_list=[trust_region_initial_x_norm_list]
 
+    gp_initializer=InitaliseGPModel(nu=2.5)
+    
     torbo_bo_launcher=TurboLoop(
         n_trust_regions=n_trust_regions,
         dim=x_dim,
@@ -406,7 +408,8 @@ def run_turbo_ei(method,id_init_sample,initial_length_scale_value,rs,scaled=Fals
         niter=niter,
         bounds=bounds,
         output_dir=output_dir,
-        ei=True
+        ei=True,
+        gp_initializer=gp_initializer
     )
 
 

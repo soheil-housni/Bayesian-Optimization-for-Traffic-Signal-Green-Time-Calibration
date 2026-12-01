@@ -4,7 +4,7 @@ import pandas as pd
 from concurrent.futures import ProcessPoolExecutor
 import time
 from .sumo_simulation import SumoSimulation
-
+import numpy as np
 
 def run_single_simulation(
                           epoch_index,
@@ -40,9 +40,12 @@ def create_gt_dataset(
             f.result()  
 
     for rep in range(num_replications):
-        vehroute_df=create_vehroute_df(f"Ingolstadt Network/{output_dir}{epoch_index}_{rep}_InTAS.vehroute.xml")
+        #vehroute_df=create_vehroute_df(f"Ingolstadt Network/{output_dir}{epoch_index}_{rep}_InTAS.vehroute.xml")
         corridors_df_copy=corridors_df.copy()
-        corridors_df_copy["route_average_traveltime"]=corridors_df_copy.apply(get_route_average_traveltime,args=(vehroute_df,),axis=1)
+        #corridors_df_copy["route_average_traveltime"]=corridors_df_copy.apply(get_route_average_traveltime,args=(vehroute_df,),axis=1)
+        df_sim=pd.read_csv(f"{output_dir}{epoch_index}_{rep}_InTAS.travel_times.csv")
+        tt_dict_gt = df_sim.set_index("edge_id")["traveltime"].to_dict()
+        corridors_df_copy["route_average_traveltime"]=corridors_df_copy.apply(extract_route_traveltime,args=(tt_dict_gt,),axis=1)
         corridors_df_copy=corridors_df_copy.dropna(subset=["route_average_traveltime"])
 
         corridors_df_copy.to_csv(f"./{output_dir}corridors_df_copy_{rep}.csv")
@@ -58,4 +61,11 @@ def create_gt_dataset(
     df_gt["route_weight"]=df_gt["route_demand"]/total_demand
 
     df_gt.to_csv(f"./{output_dir}df_gt_InTAS.csv")
-    
+
+
+def extract_route_traveltime(row,tt_dict):
+    route=row["route"]
+    route_traveltime=[]
+    for edge in route:
+        route_traveltime.append(tt_dict[edge])
+    return np.sum(route_traveltime)

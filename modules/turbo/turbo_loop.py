@@ -69,6 +69,8 @@ class TurboLoop():
                    rs,
                    num_replications,
                    initial_length_scale_value,
+                   kernel_name="MaternKernel_default",
+                   mean_name="ConstantMean",
                    demand_scaling_factor=None
                    ):
 
@@ -140,9 +142,18 @@ class TurboLoop():
                 tr_df=tr_state.tr_df
                 tr_x_best_norm=tr_state.tr_x_best_norm
 
+                tr_y_mean=tr_y.mean(dim=0).item()
+                tr_y_std=tr_y.std(dim=0).item()
+
 
                 #gp_model=tr_gp_fit(tr_x_train=tr_x_norm,tr_y_train=tr_y,initial_length_scale_value=initial_length_scale_value,gp_initializer=self.gp_initializer)
-                gp_model, gp_mll=self.gp_initializer.initialize_gp_model(train_X=tr_x_norm,train_Y=tr_y,initial_length_scale_value=initial_length_scale_value)
+                gp_model, gp_mll=self.gp_initializer.initialize_gp_model(train_X=tr_x_norm,
+                                                                         train_Y=tr_y,
+                                                                         initial_length_scale_value=initial_length_scale_value,
+                                                                         kernel_name=kernel_name,
+                                                                         mean_name=mean_name,
+                                                                         Y_train_mean=tr_y_mean,
+                                                                         Y_train_std=tr_y_std)
                 if i==0:
                     hyperparams_dict["raw_lengthscale"].append(gp_model.covar_module.base_kernel.raw_lengthscale)
                     hyperparams_dict["lengthscale"].append(gp_model.covar_module.base_kernel.lengthscale)

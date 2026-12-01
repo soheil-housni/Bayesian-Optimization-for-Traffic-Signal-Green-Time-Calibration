@@ -28,13 +28,17 @@ def run_single_rep_error(rep,
         )
        sumo_simulator.simulation(epoch_index=epoch_index, rep=rep,demand_scaling_factor=demand_scaling_factor)
 
-       vehroute_df=create_vehroute_df(f"Ingolstadt Network/{output_dir}{epoch_index}_{rep}_InTAS.vehroute.xml")
+       df_sim=pd.read_csv(f"{output_dir}{epoch_index}_{rep}_InTAS.travel_times.csv")
+       tt_dict_sim = df_sim.set_index("edge_id")["traveltime"].to_dict()
+
+       #vehroute_df=create_vehroute_df(f"Ingolstadt Network/{output_dir}{epoch_index}_{rep}_InTAS.vehroute.xml")
 
        corridors_df_sim=corridors_df.copy()
 
        corridors_df_sim.to_csv(f"./{output_dir}{epoch_index}_{rep}_corridors_df_copy.csv")
 
-       corridors_df_sim["route_average_traveltime"]=corridors_df_sim.apply(get_route_average_traveltime,args=(vehroute_df,),axis=1)
+       #corridors_df_sim["route_average_traveltime"]=corridors_df_sim.apply(get_route_average_traveltime,args=(vehroute_df,),axis=1)
+       corridors_df_sim["route_average_traveltime"]=corridors_df_sim.apply(extract_route_traveltime,args=(tt_dict_sim,),axis=1)
        merged_df=pd.merge(df_gt[["route_id","route_average_traveltime","route_weight"]],corridors_df_sim[["route_id","route_average_traveltime"]],suffixes=["_gt","_sim"],on="route_id",how="inner")
        merged_df=merged_df.dropna(subset=["route_average_traveltime_sim","route_average_traveltime_gt"],axis=0, how="any")
        mse=(merged_df["route_weight"]*np.square(
@@ -105,3 +109,11 @@ class ErrorFunctionRouteVersion():
             return (np.mean(mse_list),np.mean(tt_list))
         else:
             return np.mean(mse_list) 
+
+
+def extract_route_traveltime(row,tt_dict):
+    route=row["route"]
+    route_traveltime=[]
+    for edge in route:
+        route_traveltime.append(tt_dict[edge])
+    return np.sum(route_traveltime)

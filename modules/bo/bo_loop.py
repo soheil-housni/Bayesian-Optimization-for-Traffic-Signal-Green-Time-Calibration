@@ -199,12 +199,3 @@ class BOLoop():
         df.to_csv(f'final_BO_output/BO_df_{version}_{kernel_name}_{mean_name}_{annotation}_restart{rs}.csv', index=None)
         torch.save(hyperparams_dict,f'./hp_logs/hp_dict_{version}_{kernel_name}_{mean_name}_{annotation}_restart{rs}.pt')
         print("DF OUTPUT GENERATED")
-    
-
-        
-
-
-
-
-
-
