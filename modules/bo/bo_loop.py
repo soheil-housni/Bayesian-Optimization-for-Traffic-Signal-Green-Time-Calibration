@@ -12,6 +12,8 @@ from modules.sumo import ErrorFunctionRouteVersion
 from .acquisition_function_optimization import optimize_acqf_and_get_observation
 from modules.msr import raasp_ic_generator
 from botorch.generation.sampling import BoltzmannSampling
+import traceback
+
 
 class BOLoop():
     def __init__(self,
@@ -66,7 +68,9 @@ class BOLoop():
             "amplitude":[],
             "noise":[],
             "raw_noise":[],
-            "constant_mean":[]
+            "constant_mean":[],
+            "fA_lengthscale":[],
+            "raw_fA_lengthscale":[]
         }
 
         if self.RAASP_sampler:
@@ -112,9 +116,11 @@ class BOLoop():
                 hyperparams_dict["raw_amplitude"].append(gp_model.covar_module.raw_outputscale)
                 hyperparams_dict["noise"].append(gp_model.likelihood.noise)
                 hyperparams_dict["raw_noise"].append(gp_model.likelihood.noise_covar.raw_noise)
-                if (mean_name=="ConstantMean") or( mean_name is None):
+                if "linear" not in mean_name:
                     hyperparams_dict["constant_mean"].append(gp_model.mean_module.constant)
-
+                if (kernel_name!="RBF") and (not "default" in kernel_name) and (not "only" in kernel_name):
+                    hyperparams_dict["fA_lengthscale"].append(gp_model.covar_module.base_kernel.fA_lengthscale)
+                    hyperparams_dict["raw_fA_lengthscale"].append(gp_model.covar_module.base_kernel.raw_fA_lengthscale)
             try:
                 fit_gpytorch_mll(gp_mll)
                 hyperparams_dict["raw_lengthscale"].append(gp_model.covar_module.base_kernel.raw_lengthscale)
@@ -123,12 +129,38 @@ class BOLoop():
                 hyperparams_dict["raw_amplitude"].append(gp_model.covar_module.raw_outputscale)
                 hyperparams_dict["noise"].append(gp_model.likelihood.noise)
                 hyperparams_dict["raw_noise"].append(gp_model.likelihood.noise_covar.raw_noise)
-                if (mean_name=="ConstantMean") or( mean_name is None):
+                if "linear" not in mean_name:
                     hyperparams_dict["constant_mean"].append(gp_model.mean_module.constant)
+                if (kernel_name!="RBF") and (not "default" in kernel_name) and (not "only" in kernel_name):
+                    hyperparams_dict["fA_lengthscale"].append(gp_model.covar_module.base_kernel.fA_lengthscale)
+                    hyperparams_dict["raw_fA_lengthscale"].append(gp_model.covar_module.base_kernel.raw_fA_lengthscale)
+                
+                
+            except Exception as e:
+                print("\n--- GP DIAGNOSTICS ---")
 
-            except:
-                print(f'***** CAREFUL ****** kernel was not able to fit GP based at epoch {i}, skipping this epoch. Keep in mind for final numerical analysis of results')
-                continue
+                print("train_X shape:", train_X_norm.shape)
+                print("train_Y shape:", train_Y.shape)
+
+                print("X dtype:", train_X_norm.dtype)
+                print("Y dtype:", train_Y.dtype)
+
+                print("X NaN:", torch.isnan(train_X_norm).any())
+                print("Y NaN:", torch.isnan(train_Y).any())
+
+                print("X Inf:", torch.isinf(train_X_norm).any())
+                print("Y Inf:", torch.isinf(train_Y).any())
+
+                print("Y mean:", train_Y.mean().item())
+                print("Y std:", train_Y.std().item())
+
+                print("Unique X:", torch.unique(train_X_norm, dim=0).shape[0])
+
+                print("Fitting failed:")
+                print(type(e).__name__, str(e))
+                
+                traceback.print_exc()
+                raise RuntimeError("Could not fit the GP model") from e
 
             epoch_index=f"BO_iter_{i}_{version}_{kernel_name}_{mean_name}_{annotation}_restart{rs}"
 
