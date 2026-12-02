@@ -28,4 +28,4 @@ echo "SUMO : $(which sumo)"
 sumo --version
 
 
-python -u custom_bo_experiment_scripts.py --method vanilla --initial_lengthscale 0.6931 --scaled --kernel_name "MaternKernel_default" --mean_name "linear_regression" --experiment_id $SLURM_ARRAY_TASK_ID
+python -u custom_bo_experiment_scripts.py --method vanilla --initial_lengthscale 0.6931 --kernel_name "MaternKernel_default" --mean_name "linear_regression" --experiment_id $SLURM_ARRAY_TASK_ID
