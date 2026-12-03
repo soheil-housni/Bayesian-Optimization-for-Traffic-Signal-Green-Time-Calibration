@@ -28,7 +28,7 @@ def set_seed(seed):
     torch.backends.cudnn.benchmark = False
 
 
-def prepare_sumo_files(id_init_sample):
+def prepare_sumo_files(id_init_sample,demand_scaling_factor=1.0):
 
     network_dir = "./Ingolstadt Network"
 
@@ -41,11 +41,11 @@ def prepare_sumo_files(id_init_sample):
     )
 
     additional_xml = os.path.join(
-        network_dir, f"additional_init_{id_init_sample}.xml"
+        network_dir, f"additional_init_{id_init_sample}_dsf_{demand_scaling_factor}.xml"
     )
 
     cfg_file = os.path.join(
-        network_dir, f"InTAS_init_{id_init_sample}.sumocfg"
+        network_dir, f"InTAS_init_{id_init_sample}_dsf_{demand_scaling_factor}.sumocfg"
     )
 
     shutil.copy2(original_additional, additional_xml)
@@ -58,7 +58,7 @@ def prepare_sumo_files(id_init_sample):
     if additional_files is None:
         raise ValueError("additional-files introuvable dans le sumocfg")
 
-    additional_files.set("value", f"additional_init_{id_init_sample}.xml")
+    additional_files.set("value", f"additional_init_{id_init_sample}_dsf_{demand_scaling_factor}.xml")
 
     tree.write(cfg_file, encoding="UTF-8", xml_declaration=True)
 
@@ -66,10 +66,10 @@ def prepare_sumo_files(id_init_sample):
 
 
 
-def generate_initial_samples(id_init_sample):
+def generate_initial_samples(id_init_sample,demand_scaling_factor=1.0):
     set_seed(id_init_sample)
 
-    df_gt=pd.read_csv("./gt_data/df_gt_InTAS.csv")
+    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS.csv")
     df_gt["route"]=df_gt["route"].apply(ast.literal_eval)
     net=sumolib.net.readNet("Ingolstadt Network/ingolstadt.net.xml")
     tl_ids=[tl.getID() for tl in net.getTrafficLights()]
@@ -81,7 +81,7 @@ def generate_initial_samples(id_init_sample):
     output_dir_init="initial_output/"
     dtype=torch.double
 
-    cfg_file, additional_xml = prepare_sumo_files(id_init_sample)
+    cfg_file, additional_xml = prepare_sumo_files(id_init_sample,demand_scaling_factor=demand_scaling_factor)
 
     corridors_df=torch.load("./corridors_savings/corridors_df.pt",weights_only=False)
 
@@ -116,7 +116,13 @@ def generate_initial_samples(id_init_sample):
     )
 
     
-    init_X_norm, init_Y, init_df=initial_sampler.get_initial_sample(sample_size=sample_size,x_dim=x_dim,x_bounds=x_bounds,id_init_sample=id_init_sample,seed=id_init_sample,num_replications=num_replications)
+    init_X_norm, init_Y, init_df=initial_sampler.get_initial_sample(sample_size=sample_size,
+                                                                    x_dim=x_dim,
+                                                                    x_bounds=x_bounds,
+                                                                    id_init_sample=id_init_sample,
+                                                                    seed=id_init_sample,
+                                                                    num_replications=num_replications,
+                                                                    demand_scaling_factor=demand_scaling_factor)
 
 
     torch.save(init_X_norm,f"./initial_samples/init_X_norm_{id_init_sample}.pt")
@@ -134,8 +140,15 @@ if __name__=="__main__":
                 required=False
     )
 
+    parser.add_argument(
+            "--dsf",
+            type=float,
+            required=False,
+            default=1.0
+        )
+
 
     args = parser.parse_args()
 
 
-    generate_initial_samples(id_init_sample=args.id_init_sample)
+    generate_initial_samples(id_init_sample=args.id_init_sample,demand_scaling_factor=args.dsf)

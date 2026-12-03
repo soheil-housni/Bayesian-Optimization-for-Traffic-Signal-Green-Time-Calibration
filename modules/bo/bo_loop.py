@@ -54,7 +54,7 @@ class BOLoop():
                  annotation,
                  rs,
                  num_replications,
-                 kernel_name="MaternKernel_default",
+                 kernel_name="MaternKernel",
                  mean_name="ConstantMean",
                  demand_scaling_factor=None,
                  initial_length_scale_value=0.6931

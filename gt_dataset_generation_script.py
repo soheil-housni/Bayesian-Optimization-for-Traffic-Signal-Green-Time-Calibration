@@ -11,15 +11,17 @@ from torch.quasirandom import SobolEngine
 from modules.turbo import CustomThompsonSampler,tr_gp_fit,TurboLoop,TrustRegionInitialization,TRCandidatesGeneration
 import argparse
 from modules.sumo import create_gt_dataset
+import argparse
 
-def generate_gt_dataset():
+
+def generate_gt_dataset(demand_scaling_factor=1.0):
     net=sumolib.net.readNet("Ingolstadt Network/ingolstadt.net.xml")
     tl_ids=[tl.getID() for tl in net.getTrafficLights()]
     num_replications=10
     cfg_file="Ingolstadt Network/InTAS_gt.sumocfg"
     output_dir="gt_data/"
     corridors_df=torch.load("./corridors_savings/corridors_df.pt",weights_only=False)
-    epoch_index="gt"
+    epoch_index=f"gt_dsf_{demand_scaling_factor}"
     create_gt_dataset(corridors_df=corridors_df,
                       output_dir=output_dir,
                       epoch_index=epoch_index,
@@ -30,5 +32,12 @@ def generate_gt_dataset():
 
 
 if __name__=="__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--dsf",
+        type=float,
+        required=False,
+        default=1.0
+    )
     
-    generate_gt_dataset()
+    generate_gt_dataset(demand_scaling_factor=args.dsf)

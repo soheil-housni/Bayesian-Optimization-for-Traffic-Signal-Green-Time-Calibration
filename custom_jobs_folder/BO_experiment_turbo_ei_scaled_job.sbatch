@@ -29,4 +29,4 @@ echo "SUMO : $(which sumo)"
 sumo --version
 
 
-python -u custom_bo_experiment_scripts.py --method turbo_ei --initial_lengthscale 0.1 --scaled --kernel_name "MaternKernel_default" --mean_name "ConstantMean" --experiment_id $SLURM_ARRAY_TASK_ID
+python -u custom_bo_experiment_scripts.py --method turbo_ei --initial_lengthscale 0.1 --scaled --kernel_name "MaternKernel" --mean_name "ConstantMean" --experiment_id $SLURM_ARRAY_TASK_ID

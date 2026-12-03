@@ -68,7 +68,7 @@ def prepare_sumo_files(method,annotation,rs,kernel_name="MaternKernel_default",m
     return cfg_file, additional_xml
 
 
-def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name="MaternKernel_default",mean_name="ConstantMean",scaled=False):
+def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name="MaternKernel_default",mean_name="ConstantMean",scaled=False,demand_scaling_factor=1.0):
     set_seed(rs)
 
     niter=30
@@ -88,13 +88,13 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
     )
 
     if scaled:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}"
+            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}"
             initial_length_scale_value=initial_length_scale_value*np.sqrt(x_dim)
     else:
-        annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}"
+        annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}"
 
 
-    df_gt=pd.read_csv("./gt_data/df_gt_InTAS.csv")
+    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS.csv")
     df_gt["route"]=df_gt["route"].apply(ast.literal_eval)
     net=sumolib.net.readNet("Ingolstadt Network/ingolstadt.net.xml")
     tl_ids=[tl.getID() for tl in net.getTrafficLights()]
@@ -157,7 +157,8 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
                          annotation=annotation,
                          num_replications=num_replications,
                          kernel_name=kernel_name,
-                         mean_name=mean_name)
+                         mean_name=mean_name,
+                         demand_scaling_factor=demand_scaling_factor)
 
 
 
@@ -509,6 +510,13 @@ if __name__=="__main__":
     )
 
     parser.add_argument(
+        "--dsf",
+        type=float,
+        required=False,
+        default=1.0
+    )
+
+    parser.add_argument(
         "--experiment_id",
         type=int,
         required=True
@@ -539,7 +547,8 @@ if __name__=="__main__":
                     rs=rs,
                     scaled=args.scaled,
                     kernel_name=args.kernel_name,
-                    mean_name=args.mean_name)
+                    mean_name=args.mean_name,
+                    demand_scaling_factor=args.dsf)
         
     elif args.method=="msr":
         run_msr(method=args.method,

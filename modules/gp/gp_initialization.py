@@ -31,7 +31,7 @@ class InitaliseGPModel():
 
         likelihood = GaussianLikelihood(noise_constraint=Interval(1e-8, 1e-3))
 
-        if kernel_name is None or kernel_name=="MaternKernel_default":
+        if kernel_name is None or kernel_name=="MaternKernel":
             covar_module = ScaleKernel( MaternKernel(nu=self.nu) )
             
 
