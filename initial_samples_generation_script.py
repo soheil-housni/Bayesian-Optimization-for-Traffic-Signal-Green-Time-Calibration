@@ -125,9 +125,9 @@ def generate_initial_samples(id_init_sample,demand_scaling_factor=1.0):
                                                                     demand_scaling_factor=demand_scaling_factor)
 
 
-    torch.save(init_X_norm,f"./initial_samples/init_X_norm_{id_init_sample}.pt")
-    torch.save(init_Y,f"./initial_samples/init_Y_{id_init_sample}.pt")
-    torch.save(init_df,f"./initial_samples/init_df_{id_init_sample}.pt")
+    torch.save(init_X_norm,f"./initial_samples/init_X_norm_{id_init_sample}_dsf_{demand_scaling_factor}.pt")
+    torch.save(init_Y,f"./initial_samples/init_Y_{id_init_sample}_dsf_{demand_scaling_factor}.pt")
+    torch.save(init_df,f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}.pt")
 
 
 
