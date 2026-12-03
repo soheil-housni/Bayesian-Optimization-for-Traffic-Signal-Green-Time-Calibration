@@ -1,6 +1,6 @@
 #!/bin/bash
 
-#SBATCH --job-name=generate_gt_dataset
+#SBATCH --job-name=dsf3_generate_gt_dataset
 #SBATCH --time=10:00:00
 #SBATCH --mem=64G
 #SBATCH --cpus-per-task=6

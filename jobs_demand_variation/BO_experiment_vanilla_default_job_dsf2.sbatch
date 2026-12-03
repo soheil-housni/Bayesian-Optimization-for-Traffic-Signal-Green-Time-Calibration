@@ -1,6 +1,6 @@
 #!/bin/bash
 
-#SBATCH --job-name=vanilla_default
+#SBATCH --job-name=dsf2_vanilla_default
 #SBATCH --time=25:00:00
 #SBATCH --mem=64G
 #SBATCH --cpus-per-task=6

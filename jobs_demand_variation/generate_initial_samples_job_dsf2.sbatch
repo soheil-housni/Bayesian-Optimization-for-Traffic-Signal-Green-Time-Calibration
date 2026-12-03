@@ -1,6 +1,6 @@
 #!/bin/bash
 
-#SBATCH --job-name=generate_initial_samples
+#SBATCH --job-name=dsf2_generate_initial_samples
 #SBATCH --time=10:00:00
 #SBATCH --mem=64G
 #SBATCH --cpus-per-task=6
