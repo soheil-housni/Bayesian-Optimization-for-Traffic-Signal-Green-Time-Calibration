@@ -107,8 +107,7 @@ class CreationTrainingDataset():
             else:
                 total_df=pd.concat([total_df,df],ignore_index=True)
 
-        return total_df
-
+        total_df.to_csv(f"{self.output_dir}training_df.csv")
 
 
     def single_generation(self,i,num_workers=5):
