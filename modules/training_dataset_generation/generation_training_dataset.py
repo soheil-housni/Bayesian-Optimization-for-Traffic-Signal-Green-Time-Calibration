@@ -132,6 +132,8 @@ class CreationTrainingDataset():
             node_id=node.attrib["id"]
             if node_id=="B":
                 node.attrib["y"]=str(float(length))
+            if node_id=="C":
+                node.attrib["y"]=str(float(length+1000))
         tree.write("nodes.nod.xml")
         
         tree = ET.parse("trips.trips.xml")
