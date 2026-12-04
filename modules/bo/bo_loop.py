@@ -118,7 +118,7 @@ class BOLoop():
                 hyperparams_dict["raw_noise"].append(gp_model.likelihood.noise_covar.raw_noise)
                 if "linear" not in mean_name:
                     hyperparams_dict["constant_mean"].append(gp_model.mean_module.constant)
-                if (kernel_name!="RBF") and (not "default" in kernel_name) and (not "only" in kernel_name):
+                if (kernel_name!="RBF") and (kernel_name!="MaternKernel") and (not "only" in kernel_name):
                     hyperparams_dict["fA_lengthscale"].append(gp_model.covar_module.base_kernel.fA_lengthscale)
                     hyperparams_dict["raw_fA_lengthscale"].append(gp_model.covar_module.base_kernel.raw_fA_lengthscale)
             try:
@@ -131,7 +131,7 @@ class BOLoop():
                 hyperparams_dict["raw_noise"].append(gp_model.likelihood.noise_covar.raw_noise)
                 if "linear" not in mean_name:
                     hyperparams_dict["constant_mean"].append(gp_model.mean_module.constant)
-                if (kernel_name!="RBF") and (not "default" in kernel_name) and (not "only" in kernel_name):
+                if (kernel_name!="RBF") and (kernel_name!="MaternKernel") and (not "only" in kernel_name):
                     hyperparams_dict["fA_lengthscale"].append(gp_model.covar_module.base_kernel.fA_lengthscale)
                     hyperparams_dict["raw_fA_lengthscale"].append(gp_model.covar_module.base_kernel.raw_fA_lengthscale)
                 
