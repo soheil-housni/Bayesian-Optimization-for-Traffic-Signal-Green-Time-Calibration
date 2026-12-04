@@ -125,6 +125,9 @@ vehroute_results/
 vehroute savings/*
 vehroute savings/
 
+training_output/
+training_output/*
+
 !additional_gt.xml
 !additional.xml
 !InTAS_gt.sumocfg
