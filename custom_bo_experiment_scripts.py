@@ -29,7 +29,7 @@ def set_seed(seed):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-def prepare_sumo_files(method,annotation,rs,kernel_name="MaternKernel_default",mean_name="ConstantMean"):
+def prepare_sumo_files(method,annotation,rs,kernel_name="MaternKernel",mean_name="ConstantMean"):
 
     set_seed(rs)
 
@@ -68,7 +68,7 @@ def prepare_sumo_files(method,annotation,rs,kernel_name="MaternKernel_default",m
     return cfg_file, additional_xml
 
 
-def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name="MaternKernel_default",mean_name="ConstantMean",scaled=False,demand_scaling_factor=1.0):
+def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name="MaternKernel",mean_name="ConstantMean",scaled=False,demand_scaling_factor=1.0):
     set_seed(rs)
 
     niter=30

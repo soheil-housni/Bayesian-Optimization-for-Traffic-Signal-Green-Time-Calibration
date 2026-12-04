@@ -11,10 +11,11 @@ def run_single_simulation(
                           rep,
                           cfg_file,
                           output_dir,
-                          tl_ids):
+                          tl_ids,
+                          demand_scaling_factor):
     time.sleep(rep*1)
     gt_sumo_simulator=SumoSimulation(cfg_file=cfg_file,output_dir=output_dir,tl_ids=tl_ids)
-    gt_sumo_simulator.simulation(epoch_index=epoch_index,rep=rep)
+    gt_sumo_simulator.simulation(epoch_index=epoch_index,rep=rep,demand_scaling_factor=demand_scaling_factor)
 
 def create_gt_dataset(
         corridors_df,
@@ -23,6 +24,7 @@ def create_gt_dataset(
         num_replications,
         cfg_file,
         tl_ids,
+        demand_scaling_factor=1.0,
         num_workers=5
 ):
     df_gt=None
@@ -32,7 +34,8 @@ def create_gt_dataset(
                 rep,
                 cfg_file,
                 output_dir,
-                tl_ids) for rep in range(num_replications)]
+                tl_ids,
+                demand_scaling_factor) for rep in range(num_replications)]
     
     with ProcessPoolExecutor(max_workers=num_workers) as executor:
         futures = [executor.submit(run_single_simulation, *args) for args in args_list]

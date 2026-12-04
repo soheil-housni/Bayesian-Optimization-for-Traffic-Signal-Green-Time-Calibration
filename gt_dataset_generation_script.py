@@ -27,7 +27,8 @@ def generate_gt_dataset(demand_scaling_factor=1.0):
                       epoch_index=epoch_index,
                       num_replications=num_replications,
                       cfg_file=cfg_file,
-                      tl_ids=tl_ids)
+                      tl_ids=tl_ids,
+                      demand_scaling_factor=demand_scaling_factor)
 
 
 
