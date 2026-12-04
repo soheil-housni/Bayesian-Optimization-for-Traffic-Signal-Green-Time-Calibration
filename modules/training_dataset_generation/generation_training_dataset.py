@@ -100,8 +100,7 @@ class CreationTrainingDataset():
     def training_dataset_generation(self):
         total_df=None
         for i in range(self.n_samples):
-            self.single_generation(i)
-            df=pd.read_csv(f"{self.output_dir}df_sample_{i}_travel_times.csv")
+            df=self.single_generation(i)
             if total_df is None:
                 total_df=df
             else:
@@ -147,8 +146,8 @@ class CreationTrainingDataset():
         os.system(f"netconvert --node-files=nodes.nod.xml --edge-files=edges.edg.xml --type-files=types.typ.xml --output-file=toy1.net.xml")
         os.system(f"duarouter --net-file toy1.net.xml --trip-files trips.trips.xml --output-file toy1.rou.xml")
         os.chdir("..")
-        shutil.copy(f"{self.experiment_folder}toy1.net.xml", f'{self.output_dir}sample{i}_copy_net.xml')
-        shutil.copy(f"{self.experiment_folder}toy1.rou.xml", f'{self.output_dir}sample{i}_copy_rou.xml')
+        #shutil.copy(f"{self.experiment_folder}toy1.net.xml", f'{self.output_dir}sample{i}_copy_net.xml')
+        #shutil.copy(f"{self.experiment_folder}toy1.rou.xml", f'{self.output_dir}sample{i}_copy_rou.xml')
 
         tree = ET.parse(f"{self.experiment_folder}additional.xml")
         root = tree.getroot()
@@ -163,9 +162,9 @@ class CreationTrainingDataset():
                 else:
                     ph.attrib["duration"]=str(int(3))
         tree.write(f"{self.experiment_folder}additional.xml")
-        shutil.copy(f"{self.experiment_folder}additional.xml", f'{self.output_dir}sample{i}_copy_additional.xml')
+        #shutil.copy(f"{self.experiment_folder}additional.xml", f'{self.output_dir}sample{i}_copy_additional.xml')
 
-        epoch_index=f"sample{i}"
+        epoch_index=f"sample"
 
         args_list=[(
                     rep,
@@ -193,9 +192,11 @@ class CreationTrainingDataset():
         df_all["demand"]=demand
         df_all["gt"]=green_time
         df_all["length"]=length
-        df_all["speed"]=speed
+        df_all["ff_speed"]=speed
 
-        df_all.to_csv(f"{self.output_dir}df_sample_{i}_travel_times.csv", index=False)
+        df_all=df_all[df_all["edge_id"]=="01_"]
+
+        return df_all
 
 
 
