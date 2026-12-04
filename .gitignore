@@ -127,6 +127,9 @@ vehroute savings/
 
 training_output/
 training_output/*
+toy_experiment/*
+toy_experiment/
+
 
 !additional_gt.xml
 !additional.xml
