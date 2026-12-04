@@ -132,3 +132,4 @@ training_output/*
 !additional.xml
 !InTAS_gt.sumocfg
 !InTAS.sumocfg
+!toy1.sumocfg
