@@ -1,3 +1,0 @@
-edge_id,sampledSeconds,average_traveltime,overlapTraveltime,density,laneDensity,occupancy,waitingTime,timeLoss,speed,speedRelative,departed,arrived,entered,left,laneChangedFrom,laneChangedTo
-01_,12468.18,31.19,31.92,14.1,7.05,3.57,3808.0,6658.03,7.68,0.46,400,0,0,394,111,111
-02_,23797.81,60.11,60.5,8.65,4.33,2.16,0.0,2037.5,12.65,0.91,0,393,394,0,180,180

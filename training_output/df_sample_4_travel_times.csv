@@ -1,3 +1,0 @@
-edge_id,sampledSeconds,average_traveltime,density,occupancy,timeLoss,speed,departed,arrived,entered,left,sample_id,demand,gt,length
-01_,73711.264,133.624,169.75799999999998,42.553999999999995,71032.73400000001,27.78,588.2,0.0,0.0,557.2,4,600,15,120
-02_,40609.729999999996,72.592,12.768,3.184,4731.546,27.78,0.0,554.4,557.2,0.0,4,600,15,120
