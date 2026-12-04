@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-04T13:16:47.170705-05:00 by Eclipse SUMO sumo 1.26.0
+<sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="toy_experiment/toy1.net.xml"/>
+        <route-files value="toy_experiment/toy1.rou.xml"/>
+        <additional-files value="toy_experiment/additional.xml"/>
+    </input>
+
+    <output>
+        <output-prefix value="training_output/sample0_0_"/>
+        <summary-output value="toy_experiment/summary_out_sim.xml"/>
+        <tripinfo-output value="toy_experiment/tripinfo_out_sim.xml"/>
+        <edgedata-output value="toy_experiment/travel_times.xml"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <end value="3600"/>
+        <step-length value="1.0"/>
+    </time>
+
+    <report>
+        <verbose value="true"/>
+    </report>
+
+    <traci_server>
+        <remote-port value="18480"/>
+    </traci_server>
+
+    <random_number>
+        <seed value="0"/>
+    </random_number>
+
+</sumoConfiguration>
+-->
+
+<meandata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/meandata_file.xsd">
+    <interval begin="0.00" end="3600.00" id="DEFAULT_EDGEDATA">
+        <edge id="01_" sampledSeconds="18220.48" traveltime="22.82" overlapTraveltime="23.38" density="22.45" overlapDensity="23.01" laneDensity="11.23" occupancy="5.69" waitingTime="1372.00" timeLoss="5353.89" speed="9.63" speedRelative="0.69" departed="800" arrived="0" entered="0" left="792" laneChangedFrom="180" laneChangedTo="180" flow="779.23"/>
+        <edge id="02_" sampledSeconds="48989.18" traveltime="61.82" overlapTraveltime="62.21" density="17.36" overlapDensity="17.45" laneDensity="8.68" occupancy="4.33" waitingTime="0.00" timeLoss="3618.33" speed="12.62" speedRelative="0.91" departed="0" arrived="782" entered="792" left="0" laneChangedFrom="475" laneChangedTo="475" flow="788.54"/>
+    </interval>
+</meandata>

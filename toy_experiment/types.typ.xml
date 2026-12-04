@@ -1,0 +1,12 @@
+<types>
+      <type id="slow" numLanes="2" speed="5.56" priority="3"/>
+      <type id="residential" numLanes="2" speed="8.33" priority="3"/>
+      <type id="urban" numLanes="2" speed="11.11" priority="3"/>
+      <type id="urban-default" numLanes="2" speed="13.89" priority="3"/>
+      <type id="urban-arterial" numLanes="2" speed="16.67" priority="3"/>
+      <type id="peri-urban" numLanes="2" speed="19.44" priority="3"/>
+      <type id="fast-road" numLanes="2" speed="22.22" priority="3"/>
+      <type id="expressway" numLanes="2" speed="27.78" priority="3"/>
+      <type id="highway" numLanes="2" speed="33.33" priority="3"/>
+      <type id="highway2" numLanes="2" speed="36.11" priority="3"/>
+</types>
