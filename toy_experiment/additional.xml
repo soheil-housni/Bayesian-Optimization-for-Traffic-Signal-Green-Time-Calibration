@@ -1,7 +1,7 @@
 <additional>
     <tlLogic id="B" type="static" programID="1" offset="0">
-        <phase duration="15" state="GG" />
+        <phase duration="65" state="GG" />
         <phase duration="3" state="yy" />
-        <phase duration="72" state="rr" />
+        <phase duration="22" state="rr" />
     </tlLogic>
 </additional>

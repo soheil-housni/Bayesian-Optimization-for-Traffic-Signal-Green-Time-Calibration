@@ -1,5 +1,5 @@
 <trips>
 
-<flow id="f1" begin="0" end="3600" from="01_" to="02_" vehsPerHour="600.0" />
+<flow id="f1" begin="0" end="3600" from="01_" to="02_" vehsPerHour="1000" />
 
 </trips>

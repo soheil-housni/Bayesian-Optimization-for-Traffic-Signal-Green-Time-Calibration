@@ -1,4 +1,4 @@
 <edges>
-    <edge id="01_" from="A" to="B" type="expressway" />
+    <edge id="01_" from="A" to="B" type="highway2" />
     <edge id="02_" from="B" to="C" type="urban-default" />
 </edges>

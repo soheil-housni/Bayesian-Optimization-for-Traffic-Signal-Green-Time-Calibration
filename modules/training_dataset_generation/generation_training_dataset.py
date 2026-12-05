@@ -56,7 +56,16 @@ class CreationTrainingDataset():
                  n_samples=10000,
                  seed=42):
 
-        self.lengths_set=np.arange(start=100,stop=300,step=20)
+        self.lengths_set=np.arange(start=100,stop=5100,step=100)
+        self.p_length = np.where(
+            self.lengths_set <= 2500, 4.0,
+            np.where(
+                self.lengths_set <= 4000, 2.0, 1.0
+            )
+        )
+
+        self.p_length = self.p_length / self.p_length.sum()
+        
 
         self.types_set=[
             "slow",
@@ -71,9 +80,13 @@ class CreationTrainingDataset():
             "highway2"
         ]
 
-        self.demands_set=np.arange(100,1000,step=100)
+        #self.demands_set=np.arange(100,1000,step=100)
 
-        self.green_times_set=np.arange(10,77,step=5)
+        self.p_types=np.array([1.0]*10)
+        self.p_types[3]=2.0
+        self.p_types=self.p_types/self.p_types.sum()
+
+        self.green_times_set=np.arange(10,80,step=5)
 
         self.output_dir=output_dir
         self.experiment_folder=experiment_folder
@@ -111,9 +124,9 @@ class CreationTrainingDataset():
 
     def single_generation(self,i,num_workers=5):
         print(f"---------Sample number {i}---------------")
-        length=np.random.choice(self.lengths_set)
-        type=np.random.choice(self.types_set)
-        demand=np.random.choice(self.demands_set)
+        length=np.random.choice(a=self.lengths_set,p=self.p_length)
+        type=np.random.choice(a=self.types_set,p=self.p_types)
+        #demand=np.random.choice(self.demands_set)
         green_time=np.random.choice(self.green_times_set)
 
         os.chdir(f"./{self.experiment_folder}")
@@ -132,14 +145,16 @@ class CreationTrainingDataset():
             if node_id=="B":
                 node.attrib["y"]=str(float(length))
             if node_id=="C":
-                node.attrib["y"]=str(float(length+1000))
+                node.attrib["y"]=str(float(length+10000))
         tree.write("nodes.nod.xml")
-        
+
+        """
         tree = ET.parse("trips.trips.xml")
         root = tree.getroot()
         for flow in root.iter("flow"):
             flow.attrib["vehsPerHour"]=str(float(demand))
         tree.write("trips.trips.xml")
+        """
 
         speed=self.types_dict[type]
 
@@ -189,7 +204,6 @@ class CreationTrainingDataset():
                                                 "speed":"mean","departed":"mean","arrived":"mean","entered":"mean","left":"mean"}).reset_index()
 
         df_all["sample_id"]=i
-        df_all["demand"]=demand
         df_all["gt"]=green_time
         df_all["length"]=length
         df_all["ff_speed"]=speed
