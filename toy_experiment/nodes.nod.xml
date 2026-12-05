@@ -1,5 +1,0 @@
-<nodes>
-    <node id="A" x="0" y="0" type="unregulated" />
-    <node id="B" x="0" y="100.0" type="traffic_light" />
-    <node id="C" x="0" y="10100.0" type="unregulated" />
-</nodes>
