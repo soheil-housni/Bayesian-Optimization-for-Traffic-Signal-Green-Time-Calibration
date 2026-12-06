@@ -9,7 +9,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 
 def run_single_simulation(rep,experiment_folder,output_dir,epoch_index):
-    time.sleep(rep*1)
+    time.sleep(rep*2)
     started=False
     try:
         
@@ -18,7 +18,7 @@ def run_single_simulation(rep,experiment_folder,output_dir,epoch_index):
                     "-c", f"{experiment_folder}toy1.sumocfg",
                     "--verbose","--seed", f"{rep}",
                     "--output-prefix", f"{output_dir}{epoch_index}_{rep}_"
-                ])
+                ],numRetries=600)
 
         started = True
         
@@ -118,6 +118,7 @@ class CreationTrainingDataset():
                 total_df=df
             else:
                 total_df=pd.concat([total_df,df],ignore_index=True)
+            total_df.to_csv(f"{self.output_dir}training_df_progress.csv")
 
         total_df.to_csv(f"{self.output_dir}training_df.csv")
 
