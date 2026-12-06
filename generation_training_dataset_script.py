@@ -1,5 +1,5 @@
 from modules.training_dataset_generation import CreationTrainingDataset
-
+#from modules.training_dataset_generation.old_generation_training_dataset_2 import CreationTrainingDataset
 def generate_training_dataset():
     output_dir="training_output/"
     experiment_folder="toy_experiment/"

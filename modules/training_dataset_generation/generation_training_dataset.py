@@ -8,45 +8,6 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 
 
-def run_single_simulation(rep,experiment_folder,output_dir,epoch_index):
-    time.sleep(rep*2)
-    started=False
-    try:
-        
-        traci.start([
-                    "sumo",
-                    "-c", f"{experiment_folder}toy1.sumocfg",
-                    "--verbose","--seed", f"{rep}",
-                    "--output-prefix", f"{output_dir}{epoch_index}_{rep}_"
-                ],numRetries=600)
-
-        started = True
-        
-        traci.trafficlight.setProgram("B", "1")
-        program = traci.trafficlight.getAllProgramLogics("B")
-        program_used=traci.trafficlight.getProgram("B")
-        print(program)
-        print(f"Program used : {program_used}")
-
-        traci.simulationStep(3600)
-
-    finally:
-        if started:
-            traci.close()
-
-
-    df_sim = pd.read_xml(f"{experiment_folder}{output_dir}{epoch_index}_{rep}_travel_times.xml", 
-                        iterparse = {"edge": ["id", "sampledSeconds", "traveltime", "overlapTraveltime", "density"
-                                            , "laneDensity", "occupancy", "waitingTime", "timeLoss", "speed",
-                                            "speedRelative", "departed", "arrived", "entered", "left", 
-                                            "laneChangedFrom", "laneChangedTo"]}
-                                            ).rename(columns={"id":"edge_id","traveltime":"average_traveltime"})
-    if df_sim.edge_id.drop_duplicates().shape[0] != df_sim.edge_id.shape[0]:
-        raise ValueError('This code asssumes there is  a single sampling time interval in the edge travel time xml file. If an edge id appears multiple times it is because there are multiple sampling intervals')
-
-    df_sim.to_csv(f"{output_dir}{epoch_index}_{rep}_travel_times.csv", index=False)
-
-
 class CreationTrainingDataset():
 
     def __init__(self,
@@ -182,6 +143,7 @@ class CreationTrainingDataset():
 
         epoch_index=f"sample"
 
+        """
         args_list=[(
                     rep,
                     self.experiment_folder,
@@ -191,9 +153,12 @@ class CreationTrainingDataset():
         with ProcessPoolExecutor(max_workers=num_workers) as executor:
             futures = [executor.submit(run_single_simulation, *args) for args in args_list]
             for f in futures:
-                f.result()  
+                f.result() 
+        """ 
 
         for rep in range(self.num_replications):
+            self.run_single_simulation(rep=rep,epoch_index=epoch_index)
+
             
             df_sim=pd.read_csv(f"{self.output_dir}{epoch_index}_{rep}_travel_times.csv")
             if rep==0:
@@ -212,6 +177,49 @@ class CreationTrainingDataset():
         df_all=df_all[df_all["edge_id"]=="01_"]
 
         return df_all
+
+
+
+
+    def run_single_simulation(self,
+                              rep,
+                              epoch_index):
+        #time.sleep(rep*2)
+        started=False
+        try:
+            
+            traci.start([
+                        "sumo",
+                        "-c", f"{self.experiment_folder}toy1.sumocfg",
+                        "--verbose","--seed", f"{rep}",
+                        "--output-prefix", f"{self.output_dir}{epoch_index}_{rep}_"
+                    ],numRetries=600)
+
+            started = True
+            
+            traci.trafficlight.setProgram("B", "1")
+            program = traci.trafficlight.getAllProgramLogics("B")
+            program_used=traci.trafficlight.getProgram("B")
+            print(program)
+            print(f"Program used : {program_used}")
+
+            traci.simulationStep(3600)
+
+        finally:
+            if started:
+                traci.close()
+
+
+        df_sim = pd.read_xml(f"{self.experiment_folder}{self.output_dir}{epoch_index}_{rep}_travel_times.xml", 
+                            iterparse = {"edge": ["id", "sampledSeconds", "traveltime", "overlapTraveltime", "density"
+                                                , "laneDensity", "occupancy", "waitingTime", "timeLoss", "speed",
+                                                "speedRelative", "departed", "arrived", "entered", "left", 
+                                                "laneChangedFrom", "laneChangedTo"]}
+                                                ).rename(columns={"id":"edge_id","traveltime":"average_traveltime"})
+        if df_sim.edge_id.drop_duplicates().shape[0] != df_sim.edge_id.shape[0]:
+            raise ValueError('This code asssumes there is  a single sampling time interval in the edge travel time xml file. If an edge id appears multiple times it is because there are multiple sampling intervals')
+
+        df_sim.to_csv(f"{self.output_dir}{epoch_index}_{rep}_travel_times.csv", index=False)
 
 
 
