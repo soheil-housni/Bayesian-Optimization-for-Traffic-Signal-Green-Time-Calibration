@@ -162,8 +162,8 @@ class CreationTrainingDataset():
         os.system(f"netconvert --node-files=nodes.nod.xml --edge-files=edges.edg.xml --type-files=types.typ.xml --output-file=toy1.net.xml")
         os.system(f"duarouter --net-file toy1.net.xml --trip-files trips.trips.xml --output-file toy1.rou.xml")
         os.chdir("..")
-        shutil.copy(f"{self.experiment_folder}toy1.net.xml", f'{self.output_dir}sample{i}_copy_net.xml')
-        shutil.copy(f"{self.experiment_folder}toy1.rou.xml", f'{self.output_dir}sample{i}_copy_rou.xml')
+        #shutil.copy(f"{self.experiment_folder}toy1.net.xml", f'{self.output_dir}sample{i}_copy_net.xml')
+        #shutil.copy(f"{self.experiment_folder}toy1.rou.xml", f'{self.output_dir}sample{i}_copy_rou.xml')
 
         tree = ET.parse(f"{self.experiment_folder}additional.xml")
         root = tree.getroot()
@@ -178,7 +178,7 @@ class CreationTrainingDataset():
                 else:
                     ph.attrib["duration"]=str(int(3))
         tree.write(f"{self.experiment_folder}additional.xml")
-        shutil.copy(f"{self.experiment_folder}additional.xml", f'{self.output_dir}sample{i}_copy_additional.xml')
+        #shutil.copy(f"{self.experiment_folder}additional.xml", f'{self.output_dir}sample{i}_copy_additional.xml')
 
         epoch_index=f"sample"
 
