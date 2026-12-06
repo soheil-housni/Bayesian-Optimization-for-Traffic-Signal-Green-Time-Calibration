@@ -3,8 +3,8 @@ from modules.training_dataset_generation import CreationTrainingDataset
 def generate_training_dataset():
     output_dir="training_output/"
     experiment_folder="toy_experiment/"
-    num_replications=10000
-    n_samples=5
+    num_replications=5
+    n_samples=10000
     training_dataset_creator=CreationTrainingDataset(
         output_dir=output_dir,
         experiment_folder=experiment_folder,
