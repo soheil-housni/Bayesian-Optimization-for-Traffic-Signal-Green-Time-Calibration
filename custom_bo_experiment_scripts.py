@@ -88,10 +88,10 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
     )
 
     if scaled:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}"
+            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_new"
             initial_length_scale_value=initial_length_scale_value*np.sqrt(x_dim)
     else:
-        annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}"
+        annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_new"
 
 
     df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS.csv")

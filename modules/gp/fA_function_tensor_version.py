@@ -54,8 +54,8 @@ class UpdatedFAFunctionLinearRegresion():
         
 
     def linear_regression_model(self,predictors):
-
-            self.coeffs=(-6.40621988e+00,8.57352254e+01,-7.41941697e+00,1.10365529e+01,1.86797158e-01,4.04908884e-01,-2.79010501e-04,-1.20503437e+01)
+            self.coeffs=(-2.05089615e+00,  1.44711063e+02, -6.48725632e+00,  1.17820214e+01, 4.57084191e-04,  1.41957239e-01, -1.49727013e-04, -2.80691778e+01)
+            #self.coeffs=(-6.40621988e+00,8.57352254e+01,-7.41941697e+00,1.10365529e+01,1.86797158e-01,4.04908884e-01,-2.79010501e-04,-1.20503437e+01)
             #coeffs=(-8.11543417e+00,2.68213576e+01,-3.15368168e-01,1.43056294e+00,\
                     #1.70163915e-02,8.80479001e-01,-1.50335760e-03,-1.22542459e+00)
 
@@ -80,7 +80,8 @@ class UpdatedFAFunctionLinearRegresion():
         proport_ff_tt=(routes_green_duration_vector/self.cycle_time)*self.route_ff_tt
         inverse_proport_ff_tt=1/proport_ff_tt
         normalized_gt=routes_green_duration_vector/self.route_ff_tt
-        normalized_critical_gt=(27.79340206/(self.route_ff_tt-0.10356882)) + 0.10519363
+        normalized_critical_gt=(5.10920318e+01/(self.route_ff_tt-5.42056851e-01)) -3.05956778e-01
+        #normalized_critical_gt=(27.79340206/(self.route_ff_tt-0.10356882)) + 0.10519363
         normalized_critical_gt_diff=normalized_gt-normalized_critical_gt
         critical_ff_speed_length_product=normalized_critical_gt_diff*self.route_sum_length*self.route_average_ff_speed
         square_inverse_proport_ff_tt=torch.square(inverse_proport_ff_tt)
