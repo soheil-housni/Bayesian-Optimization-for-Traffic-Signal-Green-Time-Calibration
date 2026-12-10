@@ -23,7 +23,7 @@ def set_seed(seed):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-def prepare_sumo_files(rs):
+def prepare_sumo_files(rs,dsf=1.0):
     set_seed(rs)
     network_dir = "./Ingolstadt Network"
 
@@ -36,11 +36,11 @@ def prepare_sumo_files(rs):
     )
 
     additional_xml = os.path.join(
-        network_dir, f"additional_random_sampling_rs{rs}.xml"
+        network_dir, f"additional_random_sampling_dsf{dsf}_rs{rs}.xml"
     )
 
     cfg_file = os.path.join(
-        network_dir, f"InTAS_random_sampling_rs{rs}.sumocfg"
+        network_dir, f"InTAS_random_sampling_dsf{dsf}_rs{rs}.sumocfg"
     )
 
     shutil.copy2(original_additional, additional_xml)
@@ -53,21 +53,21 @@ def prepare_sumo_files(rs):
     if additional_files is None:
         raise ValueError("additional-files introuvable dans le sumocfg")
 
-    additional_files.set("value", f"additional_random_sampling_rs{rs}.xml")
+    additional_files.set("value", f"additional_random_sampling_dsf{dsf}_rs{rs}.xml")
 
     tree.write(cfg_file, encoding="UTF-8", xml_declaration=True)
 
     return cfg_file, additional_xml
 
 
-def run_random_sampling(rs):
+def run_random_sampling(rs,dsf=1.0):
     set_seed(rs)
     net_xml="./Ingolstadt Network/ingolstadt.net.xml"
 
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
     initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
-    df_gt=pd.read_csv("./gt_data/df_gt_InTAS.csv")
+    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{dsf}_InTAS.csv")
     x_dim=98
     lower_bounds=[5]*x_dim
     upper_bounds=get_upper_bounds(initial_tl_df)
@@ -82,7 +82,7 @@ def run_random_sampling(rs):
     tl_ids=[tl.getID() for tl in net.getTrafficLights()]
 
 
-    cfg_file, additional_xml = prepare_sumo_files(rs=rs)
+    cfg_file, additional_xml = prepare_sumo_files(rs=rs,dsf=dsf)
     output_dir="random_sampling_output/"
 
     sumo_simulator=SumoSimulation(cfg_file=cfg_file,
@@ -101,7 +101,7 @@ def run_random_sampling(rs):
             tl_ids=tl_ids,
             corridors_df=corridors_df
         )
-    niter=45
+    niter=50
     num_replications=5
     random_sampling_loop=RandomSampling(objective_function=objective_function,
                                         niter=niter,
@@ -119,6 +119,12 @@ if __name__=="__main__":
                     type=int,
                     required=False
     )
+    parser.add_argument(
+                    "--dsf",
+                    type=float,
+                    required=False,
+                    default=1.0
+    )
     args = parser.parse_args()
-    run_random_sampling(rs=args.rs)
+    run_random_sampling(rs=args.rs,dsf=args.dsf)
     
