@@ -31,7 +31,8 @@ class RandomSampling():
         
 
     def run_loop(self,
-                 rs):
+                 rs,
+                 dsf=1.0):
         
         self.set_seed(rs)
         sobol_engine=SobolEngine(dimension=self.x_dim,scramble=True,seed=rs)
@@ -56,7 +57,8 @@ class RandomSampling():
             num_replications=self.num_replications
             objective_value=self.objective_function.compute_error(g_vec=g_vec,
                                                                   epoch_index=epoch_index,
-                                                                  num_replications=num_replications)
+                                                                  num_replications=num_replications,
+                                                                  demand_scaling_factor=dsf)
 
             
             g_vec=g_vec.reshape(-1)
@@ -69,7 +71,7 @@ class RandomSampling():
                 df_result=pd.concat([df_result,row],axis=0)
 
         
-        df_result.to_csv(f"{self.output_dir}random_sampling_df_rs{rs}.csv")
+        df_result.to_csv(f"{self.output_dir}random_sampling_df_dsf{dsf}_rs{rs}.csv")
             
 
 

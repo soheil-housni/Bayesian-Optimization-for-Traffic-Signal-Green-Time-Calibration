@@ -110,7 +110,7 @@ def run_random_sampling(rs,dsf=1.0):
                                         initial_tl_df=initial_tl_df,
                                         output_dir=output_dir
                                         )
-    random_sampling_loop.run_loop(rs=rs)
+    random_sampling_loop.run_loop(rs=rs,dsf=dsf)
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
