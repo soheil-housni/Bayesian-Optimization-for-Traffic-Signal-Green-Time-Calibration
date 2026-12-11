@@ -72,7 +72,7 @@ class InitialSamples():
         init_df['iter']=-1
         
         
-        train_X = torch.from_numpy(init_df[columns[:-1]].values)
+        train_X = torch.from_numpy(init_df[[f"gt_{i}" for i in range(98)]].values)
         init_X_norm = normalize(train_X,x_bounds)
         
         init_Y = -torch.from_numpy(init_df[["loss_estimate"]].values)
