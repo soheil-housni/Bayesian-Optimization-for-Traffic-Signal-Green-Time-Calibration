@@ -79,7 +79,7 @@ class ErrorFunctionRouteVersion():
         self.output_dir=output_dir
         self.tl_ids=tl_ids
 
-        self.corridors_df=corridors_df[self.corridors_df["route_sum_length"]<=1000].reset_index()
+        self.corridors_df=corridors_df[corridors_df["route_sum_length"]<=1000].reset_index()
         self.corridors_df=self.corridors_df.sort_values(by="route_id")
 
         self.df_gt=df_gt[df_gt["route_sum_length"]<=1000].reset_index()
