@@ -81,7 +81,7 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
 
     niter=30
     init_df=torch.load(f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt",weights_only=False)
-    init_df=init_df[:5]
+    #init_df=init_df[:5]
     output_dir="BO_output/"
     dtype=torch.double
     x_dim=98
