@@ -36,11 +36,11 @@ def prepare_sumo_files(rs,dsf=1.0):
     )
 
     additional_xml = os.path.join(
-        network_dir, f"additional_random_sampling_dsf{dsf}_rs{rs}.xml"
+        network_dir, f"additional_experiment_dsf{dsf}_rs{rs}.xml"
     )
 
     cfg_file = os.path.join(
-        network_dir, f"InTAS_random_sampling_dsf{dsf}_rs{rs}.sumocfg"
+        network_dir, f"InTAS_experiment_dsf{dsf}_rs{rs}.sumocfg"
     )
 
     shutil.copy2(original_additional, additional_xml)
@@ -53,7 +53,7 @@ def prepare_sumo_files(rs,dsf=1.0):
     if additional_files is None:
         raise ValueError("additional-files introuvable dans le sumocfg")
 
-    additional_files.set("value", f"additional_random_sampling_dsf{dsf}_rs{rs}.xml")
+    additional_files.set("value", f"additional_experiment_dsf{dsf}_rs{rs}.xml")
 
     tree.write(cfg_file, encoding="UTF-8", xml_declaration=True)
 

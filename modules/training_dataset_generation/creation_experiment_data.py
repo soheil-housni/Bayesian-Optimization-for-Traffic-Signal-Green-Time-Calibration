@@ -104,7 +104,7 @@ class CreateExperimentData():
                         is_feasible = True
 
             g_vec=g_vec.cpu().detach().numpy().reshape(-1)
-            epoch_index=f"random_sample_{self.rs}"
+            epoch_index=f"experiment_random_sample_{self.rs}"
 
             update_green_times(g_vec,self.additional_xml,self.tl_ids,self.initial_tl_df)
 
