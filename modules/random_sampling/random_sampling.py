@@ -55,15 +55,15 @@ class RandomSampling():
 
             epoch_index=f"Random_sample_{i}_restart{rs}"
             num_replications=self.num_replications
-            objective_value=self.objective_function.compute_error(g_vec=g_vec,
+            new_obj,n_covered_routes=self.objective_function.compute_error(g_vec=g_vec,
                                                                   epoch_index=epoch_index,
                                                                   num_replications=num_replications,
                                                                   demand_scaling_factor=dsf)
 
             
             g_vec=g_vec.reshape(-1)
-            row_values=np.append(g_vec,[objective_value,i]).reshape(1,-1)
-            row=pd.DataFrame(data=row_values,columns=[f"gt_{g}" for g in range(self.x_dim)]+["loss_estimate","iter"])
+            row_values=np.append(g_vec,[new_obj,n_covered_routes,i]).reshape(1,-1)
+            row=pd.DataFrame(data=row_values,columns=[f"gt_{g}" for g in range(self.x_dim)]+["loss_estimate","n_covered_routes","iter"])
 
             if df_result is None:
                 df_result=row

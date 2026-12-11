@@ -129,8 +129,6 @@ class CreateExperimentData():
 
             df=pd.concat(results,axis=0)
             df=df.groupby("route_id").agg({"route_average_traveltime":"mean","route_delay_factor":"mean"}).reset_index()
-            df[[f"gt_{i}" for i in range(98)]]=g_vec.reshape(1,-1)
-
             gt_columns = [f"gt_{i}" for i in range(98)]
 
             df[gt_columns] = np.broadcast_to(
