@@ -1,6 +1,6 @@
 #!/bin/bash
 
-#SBATCH --job-name=MaternKernel_default_linear_regression
+#SBATCH --job-name=mhp_MaternKernel_linear_regression
 #SBATCH --time=25:00:00
 #SBATCH --mem=64G
 #SBATCH --cpus-per-task=6

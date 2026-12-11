@@ -1,6 +1,6 @@
 #!/bin/bash
 
-#SBATCH --job-name=linear_regression_linear_regression
+#SBATCH --job-name=mhp_linear_regression_linear_regression
 #SBATCH --time=25:00:00
 #SBATCH --mem=64G
 #SBATCH --cpus-per-task=6
