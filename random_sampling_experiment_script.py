@@ -67,7 +67,7 @@ def run_random_sampling(rs,dsf=1.0):
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
     initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
-    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{dsf}_InTAS.csv")
+    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{dsf}_InTAS_1000.csv")
     x_dim=98
     lower_bounds=[5]*x_dim
     upper_bounds=get_upper_bounds(initial_tl_df)
@@ -101,7 +101,7 @@ def run_random_sampling(rs,dsf=1.0):
             tl_ids=tl_ids,
             corridors_df=corridors_df
         )
-    niter=50
+    niter=30
     num_replications=5
     random_sampling_loop=RandomSampling(objective_function=objective_function,
                                         niter=niter,
