@@ -129,7 +129,11 @@ training_output/
 training_output/*
 toy_experiment/*
 toy_experiment/
+random_sampling_final_output/*
+random_sampling_output/*
 
+experiment_data/*
+experiment_data/
 
 !additional_gt.xml
 !additional.xml

@@ -70,7 +70,7 @@ def run_random_sampling(rs,dsf=1.0):
     df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{dsf}_InTAS_1000.csv")
     x_dim=98
     lower_bounds=[5]*x_dim
-    upper_bounds=get_upper_bounds(initial_tl_df)
+    lower_bounds,upper_bounds=get_upper_bounds(initial_tl_df=initial_tl_df,df_gt=df_gt)
     dtype=torch.double
     bounds=torch.tensor(
             [lower_bounds,
