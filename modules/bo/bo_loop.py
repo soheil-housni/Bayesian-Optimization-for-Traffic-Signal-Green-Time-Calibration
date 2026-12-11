@@ -29,6 +29,7 @@ class BOLoop():
                  device,
                  initial_tl_df,
                  gp_initializer,
+                 fA_function=None,
                  num_restarts_opti=5,
                  RAASP_sampler=None,
                  ):
@@ -47,6 +48,7 @@ class BOLoop():
         self.initial_tl_df=initial_tl_df
         self.RAASP_sampler=RAASP_sampler
         self.gp_initializer=gp_initializer
+        self.fA_function=fA_function
     
 
     def run_loop(self,
@@ -57,7 +59,8 @@ class BOLoop():
                  kernel_name="MaternKernel",
                  mean_name="ConstantMean",
                  demand_scaling_factor=None,
-                 initial_length_scale_value=0.6931
+                 initial_length_scale_value=0.6931,
+                 mean_hyperparameters=False
                  ):
 
         best_value = []
@@ -70,7 +73,9 @@ class BOLoop():
             "raw_noise":[],
             "constant_mean":[],
             "fA_lengthscale":[],
-            "raw_fA_lengthscale":[]
+            "raw_fA_lengthscale":[],
+            "alpha":[],
+            "beta":[]
         }
 
         if self.RAASP_sampler:
@@ -87,6 +92,11 @@ class BOLoop():
 
             Y_train_mean=train_Y.mean(dim=0).item()
             Y_train_std=train_Y.std(dim=0).item()
+
+            if self.fA_function is not None:
+                fA_values=self.fA_function.fA(train_X)
+                fA_train_mean=fA_values.mean(dim=0).item()
+                fA_train_std=fA_values.std(dim=0).item()
 
             best_y,best_y_index = torch.max(train_Y,dim=0)
             best_y=best_y.item()
@@ -108,7 +118,10 @@ class BOLoop():
                                                                        kernel_name=kernel_name,
                                                                        mean_name=mean_name,
                                                                        Y_train_mean=Y_train_mean,
-                                                                       Y_train_std=Y_train_std)
+                                                                       Y_train_std=Y_train_std,
+                                                                       fA_train_mean=fA_train_mean,
+                                                                       fA_train_std=fA_train_std,
+                                                                       mean_hyperparameters=mean_hyperparameters)
             if i==0:
                 hyperparams_dict["raw_lengthscale"].append(gp_model.covar_module.base_kernel.raw_lengthscale)
                 hyperparams_dict["lengthscale"].append(gp_model.covar_module.base_kernel.lengthscale)
@@ -121,6 +134,11 @@ class BOLoop():
                 if (kernel_name!="RBF") and (kernel_name!="MaternKernel") and (not "only" in kernel_name):
                     hyperparams_dict["fA_lengthscale"].append(gp_model.covar_module.base_kernel.fA_lengthscale)
                     hyperparams_dict["raw_fA_lengthscale"].append(gp_model.covar_module.base_kernel.raw_fA_lengthscale)
+                if mean_name=="linear_regression":
+                    if mean_hyperparameters:
+                        hyperparams_dict["raw_alpha"].append(gp_model.mean_module.raw_alpha)
+                        hyperparams_dict["alpha"].append(gp_model.mean_module.alpha)
+                        hyperparams_dict["beta"].append(gp_model.mean_module.raw_beta)
             try:
                 fit_gpytorch_mll(gp_mll)
                 hyperparams_dict["raw_lengthscale"].append(gp_model.covar_module.base_kernel.raw_lengthscale)
@@ -134,6 +152,11 @@ class BOLoop():
                 if (kernel_name!="RBF") and (kernel_name!="MaternKernel") and (not "only" in kernel_name):
                     hyperparams_dict["fA_lengthscale"].append(gp_model.covar_module.base_kernel.fA_lengthscale)
                     hyperparams_dict["raw_fA_lengthscale"].append(gp_model.covar_module.base_kernel.raw_fA_lengthscale)
+                if mean_name=="linear_regression":
+                    if mean_hyperparameters:
+                        hyperparams_dict["raw_alpha"].append(gp_model.mean_module.raw_alpha)
+                        hyperparams_dict["alpha"].append(gp_model.mean_module.alpha)
+                        hyperparams_dict["beta"].append(gp_model.mean_module.raw_beta)
                 
                 
             except Exception as e:

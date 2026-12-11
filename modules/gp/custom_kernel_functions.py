@@ -16,6 +16,8 @@ class Linear_Regression(Kernel):
                  raw_fA_lengthscale=0.0,
                  Y_train_mean=None,
                  Y_train_std=None,
+                 fA_train_mean=None,
+                 fA_train_std=None,
                  rbf=None,
                  nu=None,
                  **kwargs):
@@ -33,6 +35,9 @@ class Linear_Regression(Kernel):
         self.Y_train_mean=Y_train_mean
         self.Y_train_std=Y_train_std
 
+        self.fA_train_mean=fA_train_mean
+        self.fA_train_std=fA_train_std
+
     @property
     def fA_lengthscale(self):
         return torch.nn.functional.softplus(self.raw_fA_lengthscale)
@@ -49,18 +54,19 @@ class Linear_Regression(Kernel):
         x2_init_unormalized=x2_init_unormalized.to(torch.double)
 
 
-        Y_train_mean=-self.Y_train_mean
-
-        Y_train_std=self.Y_train_std
+        #Y_train_mean=-self.Y_train_mean
+        #Y_train_std=self.Y_train_std
 
         fA_x1=self.fA_function.fA(x1_init_unormalized)
         fA_x1=fA_x1.to(torch.double)
-        fA_x1=(fA_x1-Y_train_mean)/Y_train_std
+        #fA_x1=(fA_x1-Y_train_mean)/Y_train_std
+        fA_x1=(fA_x1-self.fA_train_mean)/self.fA_train_std
         fA_x1=fA_x1.to(torch.double)
 
         fA_x2=self.fA_function.fA(x2_init_unormalized)
         fA_x2=fA_x2.to(torch.double)
-        fA_x2=(fA_x2-Y_train_mean)/Y_train_std
+        #fA_x2=(fA_x2-Y_train_mean)/Y_train_std
+        fA_x2=(fA_x2-self.fA_train_mean)/self.fA_train_std
         fA_x2=fA_x2.to(torch.double)
 
 

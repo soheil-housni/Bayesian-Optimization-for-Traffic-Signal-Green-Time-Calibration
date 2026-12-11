@@ -27,7 +27,10 @@ class InitaliseGPModel():
                             kernel_name=None,
                             mean_name=None,
                             Y_train_mean=None,
-                            Y_train_std=None):
+                            Y_train_std=None,
+                            fA_train_mean=None,
+                            fA_train_std=None,
+                            mean_hyperparameters=False):
 
         likelihood = GaussianLikelihood(noise_constraint=Interval(1e-8, 1e-3))
 
@@ -36,7 +39,14 @@ class InitaliseGPModel():
             
 
         elif kernel_name == "linear_regression":
-            covar_module = ScaleKernel(Linear_Regression(bounds=self.x_bounds,fA_function=self.fA_function,raw_fA_lengthscale=0,nu=self.nu,Y_train_mean=Y_train_mean,Y_train_std=Y_train_std) )
+            covar_module = ScaleKernel(Linear_Regression(bounds=self.x_bounds,
+            fA_function=self.fA_function,
+            raw_fA_lengthscale=0,
+            nu=self.nu,
+            Y_train_mean=Y_train_mean,
+            Y_train_std=Y_train_std,
+            fA_train_mean=fA_train_mean,
+            fA_train_std=fA_train_std))
 
         elif kernel_name=="only_fA_linear_regression":
             covar_module = ScaleKernel(Only_fA_Linear_Regression(bounds=self.x_bounds,fA_function=self.fA_function,nu=self.nu,Y_train_mean=Y_train_mean,Y_train_std=Y_train_std))
@@ -46,8 +56,15 @@ class InitaliseGPModel():
 
         if mean_name is None or mean_name=="ConstantMean":
             mean_module=ConstantMean()
+            
         elif mean_name=="linear_regression":
-            mean_module = CustomMean(bounds=self.x_bounds,fa_function=self.fA_function,Y_train_mean=Y_train_mean,Y_train_std=Y_train_std)
+            mean_module = CustomMean(bounds=self.x_bounds,
+            fa_function=self.fA_function,
+            Y_train_mean=Y_train_mean,
+            Y_train_std=Y_train_std,
+            fA_train_mean=fA_train_mean,
+            fA_train_std=fA_train_std,
+            mean_hyperparameters=mean_hyperparameters)
         else:
             mean_module=ConstantMean()
 

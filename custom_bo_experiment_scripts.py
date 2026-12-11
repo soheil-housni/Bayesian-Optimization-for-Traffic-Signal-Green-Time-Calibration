@@ -68,7 +68,7 @@ def prepare_sumo_files(method,annotation,rs,kernel_name="MaternKernel",mean_name
     return cfg_file, additional_xml
 
 
-def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name="MaternKernel",mean_name="ConstantMean",scaled=False,demand_scaling_factor=1.0):
+def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name="MaternKernel",mean_name="ConstantMean",scaled=False,demand_scaling_factor=1.0,mean_hyperparameters=False):
     set_seed(rs)
 
     df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS_1000.csv")
@@ -93,10 +93,16 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
     )
 
     if scaled:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5"
-            initial_length_scale_value=initial_length_scale_value*np.sqrt(x_dim)
+        if mean_hyperparameters:
+            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp"
+        else:
+            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
+        initial_length_scale_value=initial_length_scale_value*np.sqrt(x_dim)
     else:
-        annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5"
+        if mean_hyperparameters:
+            annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp"
+        else:
+            annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
 
     net=sumolib.net.readNet("Ingolstadt Network/ingolstadt.net.xml")
     tl_ids=[tl.getID() for tl in net.getTrafficLights()]
@@ -160,7 +166,8 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
                          num_replications=num_replications,
                          kernel_name=kernel_name,
                          mean_name=mean_name,
-                         demand_scaling_factor=demand_scaling_factor)
+                         demand_scaling_factor=demand_scaling_factor,
+                         mean_hyperparameters=mean_hyperparameters)
 
 
 
@@ -524,6 +531,12 @@ if __name__=="__main__":
         required=True
     )
 
+    parser.add_argument(
+        "--mean_hyperparameters",
+        action="store_true",
+        default=False
+    )
+
 
     args = parser.parse_args()
 
@@ -550,7 +563,8 @@ if __name__=="__main__":
                     scaled=args.scaled,
                     kernel_name=args.kernel_name,
                     mean_name=args.mean_name,
-                    demand_scaling_factor=args.dsf)
+                    demand_scaling_factor=args.dsf,
+                    mean_hyperparameters=args.mean_hyperparameters)
         
     elif args.method=="msr":
         run_msr(method=args.method,

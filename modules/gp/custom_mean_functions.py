@@ -7,20 +7,50 @@ class CustomMean(Mean):
     def __init__(self,
                  bounds,
                  fa_function,
-                 Y_train_mean,
-                 Y_train_std,
+                 Y_train_mean=None,
+                 Y_train_std=None,
+                 fA_train_mean=None,
+                 fA_train_std=None,
+                 mean_hyperparameters=False,
+                 raw_alpha=0,
+                 raw_beta=0,
                   **kwargs):
+
         super().__init__()
         self.bounds=bounds
         self.fa_function=fa_function
         self.Y_train_mean=Y_train_mean
         self.Y_train_std=Y_train_std
+        self.mean_hyperparameters=mean_hyperparameters
+
+        if self.mean_hyperparameters:
+            self.register_parameter("raw_alpha",torch.nn.Parameter(torch.tensor([raw_alpha],dtype=torch.double)))
+            self.register_parameter(
+                name="raw_beta",
+                parameter=torch.nn.Parameter(torch.tensor([raw_beta],dtype=torch.double))
+            )
+
+        self.fA_train_mean=fA_train_mean
+        self.fA_train_std=fA_train_std
+    
+    @property
+    def alpha(self):
+        if self.mean_hyperparameters:
+            return torch.nn.functional.sigmoid(self.raw_alpha)
+        else:
+            return
             
     def forward(self, x):
         x=unnormalize(x,self.bounds)
         x=x.to(torch.double)
-        x_fA = self.fa_function.fA(x)
-        x_fA=-x_fA
-        x_fA = x_fA.to(torch.double)
-        x_fA=(x_fA-self.Y_train_mean)/(self.Y_train_std)
-        return x_fA.squeeze(-1) 
+        fA = self.fa_function.fA(x)
+        fA=-fA
+        fA_train_mean=-self.fA_train_mean
+        fA = fA.to(torch.double)
+        #fA=(fA-self.Y_train_mean)/(self.Y_train_std)
+        fA=(fA-fA_train_mean)/(self.fA_train_std)
+        fA=fA.squeeze(-1) 
+        if self.mean_hyperparameters:
+            return self.alpha*fA+self.raw_beta
+        else:
+            return fA
