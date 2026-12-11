@@ -216,9 +216,9 @@ class BOLoop():
             
             train_new_x=new_x.cpu().detach().numpy().reshape(-1)
 
-            new_obj = self.objective_function.compute_error(train_new_x,epoch_index=epoch_index,num_replications=num_replications,demand_scaling_factor=demand_scaling_factor)
+            new_obj,n_covered_routes = self.objective_function.compute_error(train_new_x,epoch_index=epoch_index,num_replications=num_replications,demand_scaling_factor=demand_scaling_factor)
 
-            new_row=pd.DataFrame(np.append(train_new_x,[new_obj,i]).reshape(1,-1),columns=[f"gt_{i}" for i in range(self.x_dim)]+["loss_estimate","iter"])
+            new_row=pd.DataFrame(np.append(train_new_x,[new_obj,n_covered_routes,i]).reshape(1,-1),columns=[f"gt_{i}" for i in range(self.x_dim)]+["loss_estimate","n_covered_routes","iter"])
         
             df = pd.concat([df, new_row], axis=0, ignore_index=True)
         

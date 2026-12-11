@@ -53,6 +53,7 @@ def create_gt_dataset(
 
         corridors_df_copy["route_average_traveltime"]=corridors_df_copy.apply(extract_route_traveltime,args=(tt_dict_gt,),axis=1)
         corridors_df_copy=corridors_df_copy.dropna(subset=["route_average_traveltime"])
+        corridors_df_copy["route_delay_factor"]=corridors_df_copy["route_average_traveltime"]/corridors_df_copy["route_sum_ff_tt"]
 
         corridors_df_copy.to_csv(f"./{output_dir}corridors_df_copy_{rep}.csv")
 
@@ -61,12 +62,16 @@ def create_gt_dataset(
         else:
             df_gt=pd.concat([df_gt,corridors_df_copy],axis=0)
 
-    df_gt=df_gt.groupby("route_id").agg({"route_average_traveltime":"mean"})
+    df_gt=df_gt.groupby("route_id").agg({"route_average_traveltime":"mean","route_delay_factor":"mean"})
     df_gt=pd.merge(df_gt,corridors_df,how="left",on="route_id")
+
+    df_gt=df_gt[df_gt["route_sum_length"]<=1000].reset_index()
+    df_gt=df_gt.sort_values(by="route_id")
+    
     total_demand=df_gt["route_demand"].sum()
     df_gt["route_weight"]=df_gt["route_demand"]/total_demand
 
-    df_gt.to_csv(f"./{output_dir}df_{epoch_index}_InTAS.csv")
+    df_gt.to_csv(f"./{output_dir}df_{epoch_index}_InTAS_1000.csv")
 
 
 def extract_route_traveltime(row,tt_dict):

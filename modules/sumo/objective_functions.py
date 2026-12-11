@@ -35,20 +35,32 @@ def run_single_rep_error(rep,
 
        corridors_df_sim=corridors_df.copy()
 
-       corridors_df_sim.to_csv(f"./{output_dir}{epoch_index}_{rep}_corridors_df_copy.csv")
+       #corridors_df_sim.to_csv(f"./{output_dir}{epoch_index}_{rep}_corridors_df_copy.csv")
        corridors_df_sim["verif"]=corridors_df_sim["route"].apply(filtering,args=(df_sim,))
        corridors_df_sim=corridors_df_sim[corridors_df_sim["verif"]]
 
        #corridors_df_sim["route_average_traveltime"]=corridors_df_sim.apply(get_route_average_traveltime,args=(vehroute_df,),axis=1)
        corridors_df_sim["route_average_traveltime"]=corridors_df_sim.apply(extract_route_traveltime,args=(tt_dict_sim,),axis=1)
+       corridors_df_sim["route_delay_factor"]=corridors_df_sim["route_average_traveltime"]/corridors_df_sim["route_sum_ff_tt"]
+
+       """
        merged_df=pd.merge(df_gt[["route_id","route_average_traveltime","route_weight"]],corridors_df_sim[["route_id","route_average_traveltime"]],suffixes=["_gt","_sim"],on="route_id",how="inner")
        merged_df=merged_df.dropna(subset=["route_average_traveltime_sim","route_average_traveltime_gt"],axis=0, how="any")
        mse=(merged_df["route_weight"]*np.square(
             merged_df["route_average_traveltime_sim"]-merged_df["route_average_traveltime_gt"]
             )).sum()/merged_df["route_weight"].sum()
+       """
+       merged_df=pd.merge(df_gt[["route_id","route_delay_factor","route_weight","route_average_traveltime"]],corridors_df_sim[["route_id","route_delay_factor","route_average_traveltime"]],suffixes=["_gt","_sim"],on="route_id",how="inner")
+       merged_df=merged_df.dropna(subset=["route_delay_factor_sim","route_delay_factor_gt"],axis=0, how="any")
+       mse=(merged_df["route_weight"]*np.square(
+           merged_df["route_delay_factor_sim"]-merged_df["route_delay_factor_gt"]
+           )).sum()/merged_df["route_weight"].sum()
+       
        average_tt=merged_df["route_average_traveltime_sim"].mean()
 
-       return mse,average_tt
+       n_covered_routes=len(merged_df["route_id"].unique())
+
+       return mse,average_tt,n_covered_routes
 
 
 class ErrorFunctionRouteVersion():
@@ -66,8 +78,12 @@ class ErrorFunctionRouteVersion():
         self.additional_xml=additional_xml
         self.output_dir=output_dir
         self.tl_ids=tl_ids
-        self.corridors_df=corridors_df.sort_values(by="route_id")
-        self.df_gt=df_gt.sort_values(by="route_id")
+
+        self.corridors_df=corridors_df[self.corridors_df["route_sum_length"]<=1000].reset_index()
+        self.corridors_df=self.corridors_df.sort_values(by="route_id")
+
+        self.df_gt=df_gt[df_gt["route_sum_length"]<=1000].reset_index()
+        self.df_gt=self.df_gt.sort_values(by="route_id")
         self.df_gt["route_weight"]=self.df_gt["route_weight"]/self.df_gt["route_weight"].sum()
 
         
@@ -105,12 +121,13 @@ class ErrorFunctionRouteVersion():
              
         mse_list = [result[0] for result in results]
         tt_list = [result[1] for result in results]
+        n_covered_routes_list=[result[2] for result in results]
         
 
         if travel_time:
-            return (np.mean(mse_list),np.mean(tt_list))
+            return (np.mean(mse_list),np.mean(tt_list),np.mean(n_covered_routes_list))
         else:
-            return np.mean(mse_list) 
+            return (np.mean(mse_list),np.mean(n_covered_routes_list))
 
 
 def extract_route_traveltime(row,tt_dict):

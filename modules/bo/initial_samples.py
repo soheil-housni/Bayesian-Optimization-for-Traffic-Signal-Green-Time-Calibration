@@ -44,12 +44,13 @@ class InitialSamples():
                       demand_scaling_factor=None):
             
         init_objective_values = []
+        n_covered_routes_values=[]
         for n1 in range(sample_size):
             print(f"Sample number {n1}")
             epoch_index = f'0{n1}_initial_sample_{id_init_sample}'
             print(epoch_index)
             x = init_X.cpu().detach().numpy()[n1]
-            objective_value=self.objective_function.compute_error(g_vec=x,
+            objective_value,n_covered_routes=self.objective_function.compute_error(g_vec=x,
                                                                   epoch_index=epoch_index,
                                                                   num_replications=num_replications,
                                                                   demand_scaling_factor=demand_scaling_factor)
@@ -57,14 +58,17 @@ class InitialSamples():
             print(objective_value)
             init_objective_values.append(objective_value)
             print('*** current green times: ', x)
+            n_covered_routes_values.append(n_covered_routes)
 
         
         init_objective_values=np.array(init_objective_values).reshape(sample_size,1)
+        init_n_covered_routes_values=np.array(n_covered_routes_values).reshape(sample_size,1)
 
         columns=[f"gt_{i}" for i in range(98)]
         columns.append("loss_estimate")
+        columns.append("n_covered_routes")
 
-        init_df=pd.DataFrame(np.hstack((init_X,init_objective_values)),columns=columns) #
+        init_df=pd.DataFrame(np.hstack((init_X,init_objective_values,init_n_covered_routes_values)),columns=columns) #
         init_df['iter']=-1
         
         

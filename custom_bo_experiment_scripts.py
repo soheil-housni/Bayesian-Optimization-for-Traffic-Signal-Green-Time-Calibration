@@ -71,16 +71,20 @@ def prepare_sumo_files(method,annotation,rs,kernel_name="MaternKernel",mean_name
 def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name="MaternKernel",mean_name="ConstantMean",scaled=False,demand_scaling_factor=1.0):
     set_seed(rs)
 
-    niter=30
-    init_df=torch.load(f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}.pt",weights_only=False)
-    output_dir="BO_output/"
-    dtype=torch.double
-    x_dim=98
-    lower_bounds=[5]*x_dim
+    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS_1000.csv")
+    df_gt=df_gt[df_gt["route_sum_length"]<=1000]
+    df_gt["route"]=df_gt["route"].apply(ast.literal_eval)
+    
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
     initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
-    upper_bounds=get_upper_bounds(initial_tl_df)
+
+    niter=30
+    init_df=torch.load(f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt",weights_only=False)
+    output_dir="BO_output/"
+    dtype=torch.double
+    x_dim=98
+    lower_bounds,upper_bounds=get_upper_bounds(initial_tl_df=initial_tl_df,df_gt=df_gt)
     bounds=torch.tensor(
         [lower_bounds,
         upper_bounds],
@@ -88,14 +92,11 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
     )
 
     if scaled:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_new"
+            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
             initial_length_scale_value=initial_length_scale_value*np.sqrt(x_dim)
     else:
-        annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_new"
+        annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
 
-
-    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS.csv")
-    df_gt["route"]=df_gt["route"].apply(ast.literal_eval)
     net=sumolib.net.readNet("Ingolstadt Network/ingolstadt.net.xml")
     tl_ids=[tl.getID() for tl in net.getTrafficLights()]
     num_replications=5
