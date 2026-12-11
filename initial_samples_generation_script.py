@@ -106,7 +106,7 @@ def generate_initial_samples(id_init_sample,demand_scaling_factor=1.0):
                                 objective_function=init_objective_function,
                                 initial_tl_df=initial_tl_df)
 
-    sample_size=15
+    sample_size=5
     x_dim=98
     lower_bounds=[5]*x_dim
     lower_bounds,upper_bounds=get_upper_bounds(initial_tl_df=initial_tl_df,df_gt=df_gt)
@@ -126,9 +126,9 @@ def generate_initial_samples(id_init_sample,demand_scaling_factor=1.0):
                                                                     demand_scaling_factor=demand_scaling_factor)
 
 
-    torch.save(init_X_norm,f"./initial_samples/init_X_norm_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt")
-    torch.save(init_Y,f"./initial_samples/init_Y_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt")
-    torch.save(init_df,f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt")
+    torch.save(init_X_norm,f"./initial_samples/init_X_norm_{id_init_sample}_dsf_{demand_scaling_factor}_1000_5.pt")
+    torch.save(init_Y,f"./initial_samples/init_Y_{id_init_sample}_dsf_{demand_scaling_factor}_1000_5.pt")
+    torch.save(init_df,f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}_1000_5.pt")
 
 
 

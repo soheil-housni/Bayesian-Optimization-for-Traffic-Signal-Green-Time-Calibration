@@ -80,7 +80,7 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
     initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
 
     niter=30
-    init_df=torch.load(f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt",weights_only=False)
+    init_df=torch.load(f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}_1000_5.pt",weights_only=False)
     output_dir="BO_output/"
     dtype=torch.double
     x_dim=98
@@ -92,10 +92,10 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
     )
 
     if scaled:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
+            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5"
             initial_length_scale_value=initial_length_scale_value*np.sqrt(x_dim)
     else:
-        annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
+        annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5"
 
     net=sumolib.net.readNet("Ingolstadt Network/ingolstadt.net.xml")
     tl_ids=[tl.getID() for tl in net.getTrafficLights()]
