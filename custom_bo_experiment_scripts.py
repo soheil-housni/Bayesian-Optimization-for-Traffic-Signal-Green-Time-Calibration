@@ -155,7 +155,8 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
                     raw_samples=raw_samples,
                     batch_size=batch_size,
                     initial_tl_df=initial_tl_df,
-                    gp_initializer=gp_initializer
+                    gp_initializer=gp_initializer,
+                    fA_function=fA_function
                     )
 
 
