@@ -69,8 +69,9 @@ def prepare_sumo_files(id_init_sample,demand_scaling_factor=1.0):
 def generate_initial_samples(id_init_sample,demand_scaling_factor=1.0):
     set_seed(id_init_sample)
 
-    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS_1000.csv")
-    df_gt=df_gt[df_gt["route_sum_length"]<=1000]
+    #df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS_1000.csv")
+    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS.csv")
+    #df_gt=df_gt[df_gt["route_sum_length"]<=1000]
     df_gt["route"]=df_gt["route"].apply(ast.literal_eval)
     net=sumolib.net.readNet("Ingolstadt Network/ingolstadt.net.xml")
     tl_ids=[tl.getID() for tl in net.getTrafficLights()]
@@ -126,9 +127,13 @@ def generate_initial_samples(id_init_sample,demand_scaling_factor=1.0):
                                                                     demand_scaling_factor=demand_scaling_factor)
 
 
-    torch.save(init_X_norm,f"./initial_samples/init_X_norm_{id_init_sample}_dsf_{demand_scaling_factor}_1000_5.pt")
-    torch.save(init_Y,f"./initial_samples/init_Y_{id_init_sample}_dsf_{demand_scaling_factor}_1000_5.pt")
-    torch.save(init_df,f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}_1000_5.pt")
+    #torch.save(init_X_norm,f"./initial_samples/init_X_norm_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt")
+    #torch.save(init_Y,f"./initial_samples/init_Y_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt")
+    #torch.save(init_df,f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt")
+
+    torch.save(init_X_norm,f"./initial_samples/init_X_norm_{id_init_sample}_dsf_{demand_scaling_factor}.pt")
+    torch.save(init_Y,f"./initial_samples/init_Y_{id_init_sample}_dsf_{demand_scaling_factor}.pt")
+    torch.save(init_df,f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}.pt")
 
 
 

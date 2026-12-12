@@ -65,13 +65,14 @@ def create_gt_dataset(
     df_gt=df_gt.groupby("route_id").agg({"route_average_traveltime":"mean","route_delay_factor":"mean"})
     df_gt=pd.merge(df_gt,corridors_df,how="left",on="route_id")
 
-    df_gt=df_gt[df_gt["route_sum_length"]<=1000].reset_index()
+    #df_gt=df_gt[df_gt["route_sum_length"]<=1000].reset_index()
     df_gt=df_gt.sort_values(by="route_id")
     
     total_demand=df_gt["route_demand"].sum()
     df_gt["route_weight"]=df_gt["route_demand"]/total_demand
 
-    df_gt.to_csv(f"./{output_dir}df_{epoch_index}_InTAS_1000.csv")
+    #df_gt.to_csv(f"./{output_dir}df_{epoch_index}_InTAS_1000.csv")
+    df_gt.to_csv(f"./{output_dir}df_{epoch_index}_InTAS.csv")
 
 
 def extract_route_traveltime(row,tt_dict):
