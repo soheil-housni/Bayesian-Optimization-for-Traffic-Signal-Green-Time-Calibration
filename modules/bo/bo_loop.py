@@ -75,7 +75,8 @@ class BOLoop():
             "fA_lengthscale":[],
             "raw_fA_lengthscale":[],
             "alpha":[],
-            "beta":[]
+            "beta":[],
+            "raw_alpha":[]
         }
 
         if self.RAASP_sampler:
