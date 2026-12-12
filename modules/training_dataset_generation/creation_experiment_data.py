@@ -20,7 +20,6 @@ def run_single_simulation(rep,
                          output_dir,
                          tl_ids,
                          corridors_df,
-                         df_gt,
                          dsf):
     
     time.sleep(rep * 2.0)
@@ -41,10 +40,7 @@ def run_single_simulation(rep,
     corridors_df_sim["route_average_traveltime"]=corridors_df_sim.apply(extract_route_traveltime,args=(tt_dict_sim,),axis=1)
     corridors_df_sim["route_delay_factor"]=corridors_df_sim["route_average_traveltime"]/corridors_df_sim["route_sum_ff_tt"]
 
-    df=pd.merge(df_gt,corridors_df_sim[["route_id","route_average_traveltime","route_delay_factor"]],how="left",on="route_id",suffixes=["_gt","_sim"])
-    df=df.sort_values(by=["route_id"])
-
-    return df
+    return corridors_df_sim
 
 
 class CreateExperimentData():
@@ -142,7 +138,6 @@ class CreateExperimentData():
                     self.sumo_simulator.output_dir,
                     self.tl_ids,
                     self.corridors_df,
-                    df_gt,
                     self.dsf
                 )
                 for rep in range(self.num_replications)
@@ -155,6 +150,8 @@ class CreateExperimentData():
 
             df=pd.concat(results,axis=0)
             df=df.groupby("route_id").agg({"route_average_traveltime":"mean","route_delay_factor":"mean"}).reset_index()
+            df=pd.merge(df_gt,df[["route_id","route_average_traveltime","route_delay_factor"]],how="left",on="route_id",suffixes=["_gt","_sim"])
+            df=df.sort_values(by=["route_id"])
             gt_columns = [f"gt_{i}" for i in range(98)]
 
             df[gt_columns] = np.broadcast_to(
