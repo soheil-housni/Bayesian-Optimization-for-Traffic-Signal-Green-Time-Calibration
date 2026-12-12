@@ -107,7 +107,7 @@ def generate_initial_samples(id_init_sample,demand_scaling_factor=1.0):
                                 objective_function=init_objective_function,
                                 initial_tl_df=initial_tl_df)
 
-    sample_size=5
+    sample_size=15
     x_dim=98
     lower_bounds=[5]*x_dim
     lower_bounds,upper_bounds=get_upper_bounds(initial_tl_df=initial_tl_df,df_gt=df_gt)
