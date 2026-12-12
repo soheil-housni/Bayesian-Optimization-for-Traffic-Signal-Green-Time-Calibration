@@ -1,6 +1,7 @@
 import torch
-from modules.sumo import SumoSimulation,create_initial_tl_df,get_upper_bounds
+from modules.sumo import SumoSimulation,create_initial_tl_df,get_upper_bounds,ExtractRoutesGreenTimes
 from modules.training_dataset_generation import CreateExperimentData
+from modules.gp import UpdatedFAFunctionLinearRegresion
 import os
 import shutil
 import random
@@ -62,6 +63,7 @@ def prepare_sumo_files(rs,dsf=1.0):
 
 def generate_exerimental_data(rs,dsf=1.0):
     set_seed(rs)
+    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{dsf}_InTAS.csv")
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
     initial_tl_df=create_initial_tl_df(additional_xml_gt)
     initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
@@ -74,6 +76,7 @@ def generate_exerimental_data(rs,dsf=1.0):
             dtype=dtype
     )
 
+    net_file="Ingolstadt Network/ingolstadt.net.xml"
     net=sumolib.net.readNet("Ingolstadt Network/ingolstadt.net.xml")
     tl_ids=[tl.getID() for tl in net.getTrafficLights()]
 
@@ -89,9 +92,19 @@ def generate_exerimental_data(rs,dsf=1.0):
 
     corridors_df=torch.load("./corridors_savings/corridors_df.pt",weights_only=False)
 
+    routes_green_time_extractor=ExtractRoutesGreenTimes(df_gt=df_gt,
+                                                        net_file=net_file,
+                                                        initial_tl_df=initial_tl_df)
+
+    fA_function=UpdatedFAFunctionLinearRegresion(df_gt=df_gt,
+                                                     initial_tl_df=initial_tl_df,
+                                                     net_file=net_file,
+                                                     dtype=dtype)
+
     
 
     experiment_data_generator=CreateExperimentData(corridors_df=corridors_df,
+                                                   df_gt=df_gt,
                                                    sumo_simulator=sumo_simulator,
                                                    output_dir=output_dir,
                                                    rs=rs,
@@ -99,6 +112,8 @@ def generate_exerimental_data(rs,dsf=1.0):
                                                    initial_tl_df=initial_tl_df,
                                                    additional_xml=additional_xml,
                                                    tl_ids=tl_ids,
+                                                   routes_green_time_extractor=routes_green_time_extractor,
+                                                   fA_function=fA_function,
                                                    dsf=dsf)
     
     experiment_data_generator.experimental_dataset_generation()

@@ -20,6 +20,7 @@ def run_single_simulation(rep,
                          output_dir,
                          tl_ids,
                          corridors_df,
+                         df_gt,
                          dsf):
     
     time.sleep(rep * 2.0)
@@ -40,12 +41,16 @@ def run_single_simulation(rep,
     corridors_df_sim["route_average_traveltime"]=corridors_df_sim.apply(extract_route_traveltime,args=(tt_dict_sim,),axis=1)
     corridors_df_sim["route_delay_factor"]=corridors_df_sim["route_average_traveltime"]/corridors_df_sim["route_sum_ff_tt"]
 
-    return corridors_df_sim
+    df=pd.merge(df_gt,corridors_df_sim[["route_id","route_average_traveltime","route_delay_factor"]],how="left",on="route_id",suffixes=["_gt","_sim"])
+    df=df.sort_values(by=["route_id"])
+
+    return df
 
 
 class CreateExperimentData():
 
     def __init__(self,
+                 df_gt,
                  corridors_df,
                  sumo_simulator,
                  output_dir,
@@ -54,6 +59,8 @@ class CreateExperimentData():
                  initial_tl_df,
                  additional_xml,
                  tl_ids,
+                 routes_green_time_extractor,
+                 fA_function,
                  x_dim=98,
                  num_replications=5,
                  n_samples=30,
@@ -67,7 +74,11 @@ class CreateExperimentData():
 
         self.n_samples=n_samples
 
+        self.df_gt=df_gt
+        self.df_gt=self.df_gt.sort_values(by=["route_id"])
+
         self.corridors_df=corridors_df
+        self.corridors_df=self.corridors_df.sort_values(by=["route_id"])
 
         self.sumo_simulator=sumo_simulator    
 
@@ -86,12 +97,18 @@ class CreateExperimentData():
 
         self.dtype=dtype
 
+        self.routes_green_time_extractor=routes_green_time_extractor
+
         self.dsf=dsf
+
+        self.fA_function=fA_function
 
 
     def experimental_dataset_generation(self,num_workers=5):
         total_df=None
         for i in range(self.n_samples):
+            df_gt=self.df_gt.copy()
+            df_gt=df_gt.sort_values(by=["route_id"])
             print(f"---------Sample number {i}---------------")
             g_vec_norm=self.sobol_engine.draw(1).to(dtype=self.dtype)
             g_vec=unnormalize(g_vec_norm,self.x_bounds)
@@ -104,9 +121,17 @@ class CreateExperimentData():
                     if check_feasibility(g_vec.cpu().detach().numpy().reshape(-1),initial_tl_df=self.initial_tl_df):
                         is_feasible = True
 
+            routes_green_duration_vector=self.routes_green_time_extractor.get_routes_green_times(x_init=g_vec)
+            routes_green_duration_vector=routes_green_duration_vector.cpu().detach().numpy().reshape(-1)
+            df_gt["gt"]=routes_green_duration_vector
+
+            fA_delay=self.fA_function.extract_route_delay_factor(x_init=g_vec)
+            fA_delay=fA_delay.cpu().detach().numpy().reshape(-1)
+            df_gt["fA_delay"]=fA_delay
+
             g_vec=g_vec.cpu().detach().numpy().reshape(-1)
             epoch_index=f"experiment_random_sample_{self.rs}"
-
+            
             update_green_times(g_vec,self.additional_xml,self.tl_ids,self.initial_tl_df)
 
             args_list = [
@@ -117,6 +142,7 @@ class CreateExperimentData():
                     self.sumo_simulator.output_dir,
                     self.tl_ids,
                     self.corridors_df,
+                    df_gt,
                     self.dsf
                 )
                 for rep in range(self.num_replications)
