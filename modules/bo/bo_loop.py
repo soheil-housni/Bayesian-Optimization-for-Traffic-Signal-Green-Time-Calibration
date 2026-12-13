@@ -60,7 +60,8 @@ class BOLoop():
                  mean_name="ConstantMean",
                  demand_scaling_factor=None,
                  initial_length_scale_value=0.6931,
-                 mean_hyperparameters=False
+                 mean_hyperparameters=False,
+                 decreasing_weight=False
                  ):
 
         best_value = []
@@ -113,6 +114,7 @@ class BOLoop():
 
             print(f"##### best_value={best_y} #####")
             print(f"Shape of train_X_norm is {train_X_norm.shape}")
+            weight=max(0.0, 1.0 - (i / self.niter))
             gp_model, gp_mll = self.gp_initializer.initialize_gp_model(train_X=train_X_norm,
                                                                        train_Y=train_Y,
                                                                        initial_length_scale_value=initial_length_scale_value,
@@ -122,7 +124,9 @@ class BOLoop():
                                                                        Y_train_std=Y_train_std,
                                                                        fA_train_mean=fA_train_mean,
                                                                        fA_train_std=fA_train_std,
-                                                                       mean_hyperparameters=mean_hyperparameters)
+                                                                       mean_hyperparameters=mean_hyperparameters,
+                                                                       decreasing_weight=decreasing_weight,
+                                                                       weight=weight)
             if i==0:
                 hyperparams_dict["raw_lengthscale"].append(gp_model.covar_module.base_kernel.raw_lengthscale)
                 hyperparams_dict["lengthscale"].append(gp_model.covar_module.base_kernel.lengthscale)
