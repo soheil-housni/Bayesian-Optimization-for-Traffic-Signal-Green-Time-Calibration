@@ -8,11 +8,12 @@ from botorch.utils.transforms import unnormalize,normalize
 from botorch import fit_gpytorch_mll
 from botorch.acquisition.analytic import LogExpectedImprovement
 from modules.sumo import check_feasibility
-from modules.sumo import ErrorFunctionRouteVersion
+from modules.sumo import ErrorFunctionRouteVersion,create_initial_tl_df
 from .acquisition_function_optimization import optimize_acqf_and_get_observation
 from modules.msr import raasp_ic_generator
 from botorch.generation.sampling import BoltzmannSampling
 import traceback
+from modules.gp import UpdatedFAFunctionLinearRegresion,InitaliseGPModel
 
 
 class BOLoop():
@@ -31,6 +32,7 @@ class BOLoop():
                  gp_initializer,
                  fA_function=None,
                  num_restarts_opti=5,
+                 df_gt=None,
                  RAASP_sampler=None,
                  ):
         
@@ -49,6 +51,7 @@ class BOLoop():
         self.RAASP_sampler=RAASP_sampler
         self.gp_initializer=gp_initializer
         self.fA_function=fA_function
+        self.df_gt=df_gt.sort_values(by="route_id")
     
 
     def run_loop(self,
@@ -61,7 +64,8 @@ class BOLoop():
                  demand_scaling_factor=None,
                  initial_length_scale_value=0.6931,
                  mean_hyperparameters=False,
-                 decreasing_weight=False
+                 decreasing_weight=False,
+                 residual_GP=False
                  ):
 
         best_value = []
@@ -99,6 +103,38 @@ class BOLoop():
                 fA_values=self.fA_function.fA(train_X)
                 fA_train_mean=fA_values.mean(dim=0).item()
                 fA_train_std=fA_values.std(dim=0).item()
+
+            if residual_GP:
+                y_obvs=torch.tensor(df[["loss_estimate"]].values.copy())
+                residuals=y_obvs-fA_values
+                residual_gp_initializer=InitaliseGPModel(x_bounds=self.bounds,nu=2.5)
+                residual_gp_model, residual_gp_mll = residual_gp_initializer.initialize_gp_model(train_X=train_X_norm,
+                                                                                            train_Y=residuals,
+                                                                                            initial_length_scale_value=0.6931,
+                                                                                            kernel_name="MaternKernel",
+                                                                                            mean_name="ConstantMean",
+                                                                                            )
+                fit_gpytorch_mll(residual_gp_mll)
+                net_xml="Ingolstadt Network/ingolstadt.net.xml"
+                additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
+                initial_tl_df=create_initial_tl_df(additional_xml_gt)
+                initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
+                dtype=torch.double
+                corrected_fA_function=UpdatedFAFunctionLinearRegresion(df_gt=self.df_gt,
+                                                            initial_tl_df=initial_tl_df,
+                                                            net_file=net_xml,
+                                                            dtype=dtype,
+                                                            residual_GP=True,
+                                                            residual_gp_model=residual_gp_model,
+                                                            bounds=self.bounds)
+                
+                self.gp_initializer=InitaliseGPModel(x_bounds=self.bounds,fA_function=corrected_fA_function,nu=2.5)
+
+                fA_values=corrected_fA_function.fA(train_X)
+                fA_train_mean=fA_values.mean(dim=0).item()
+                fA_train_std=fA_values.std(dim=0).item()
+
+                
 
             best_y,best_y_index = torch.max(train_Y,dim=0)
             best_y=best_y.item()

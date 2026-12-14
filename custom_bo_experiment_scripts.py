@@ -68,7 +68,18 @@ def prepare_sumo_files(method,annotation,rs,kernel_name="MaternKernel",mean_name
     return cfg_file, additional_xml
 
 
-def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name="MaternKernel",mean_name="ConstantMean",scaled=False,demand_scaling_factor=1.0,mean_hyperparameters=False,decreasing_weight=False):
+def run_vanilla(method,
+                id_init_sample,
+                initial_length_scale_value,
+                rs,
+                kernel_name="MaternKernel",
+                mean_name="ConstantMean",
+                scaled=False,
+                demand_scaling_factor=1.0,
+                mean_hyperparameters=False,
+                decreasing_weight=False,
+                residual_GP=False):
+    
     set_seed(rs)
 
     df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS_1000.csv")
@@ -97,37 +108,77 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
 
     if scaled:
         if mean_hyperparameters:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp"
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp_rgp"
+            else:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp"
         if decreasing_weight:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw"
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_rgp"
+            else:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw"
         else:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_rgp"
+            else:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
         initial_length_scale_value=initial_length_scale_value*np.sqrt(x_dim)
+
     else:
         if mean_hyperparameters:
-            annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp"
-        if mean_hyperparameters:
-            annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw"
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp_rgp"
+            else:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp"
+        if decreasing_weight:
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_rgp"
+            else:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw"
         else:
-            annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_rgp"
+            else:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
+
 
 
     """
     if scaled:
         if mean_hyperparameters:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_mhp"
-        elif decreasing_weight:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_dw"
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp_rgp"
+            else:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp"
+        if decreasing_weight:
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw"
+            else:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_rgp"
         else:
-            annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}"
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
+            else:
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_rgp"
         initial_length_scale_value=initial_length_scale_value*np.sqrt(x_dim)
+
     else:
         if mean_hyperparameters:
-            annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_mhp"
-        elif decreasing_weight:
-            annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_dw"
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_mhp_rgp"
+            else:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_mhp"
+
+        if decreasing_weight:
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_dw_rgp"
+            else:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_dw"
         else:
-            annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}"
+            if residual_GP:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_rgp"
+            else:
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}"
     """
 
     net=sumolib.net.readNet("Ingolstadt Network/ingolstadt.net.xml")
@@ -182,7 +233,8 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
                     batch_size=batch_size,
                     initial_tl_df=initial_tl_df,
                     gp_initializer=gp_initializer,
-                    fA_function=fA_function
+                    fA_function=fA_function,
+                    df_gt=df_gt
                     )
 
 
@@ -195,7 +247,8 @@ def run_vanilla(method,id_init_sample,initial_length_scale_value,rs,kernel_name=
                          mean_name=mean_name,
                          demand_scaling_factor=demand_scaling_factor,
                          mean_hyperparameters=mean_hyperparameters,
-                         decreasing_weight=decreasing_weight)
+                         decreasing_weight=decreasing_weight,
+                         residual_GP=residual_GP)
 
 
 
@@ -571,6 +624,12 @@ if __name__=="__main__":
         default=False
     )
 
+    parser.add_argument(
+        "--residual_GP",
+        action="store_true",
+        default=False
+    )
+
 
     args = parser.parse_args()
 
@@ -599,7 +658,8 @@ if __name__=="__main__":
                     mean_name=args.mean_name,
                     demand_scaling_factor=args.dsf,
                     mean_hyperparameters=args.mean_hyperparameters,
-                    decreasing_weight=args.decreasing_weight)
+                    decreasing_weight=args.decreasing_weight,
+                    residual_GP=args.residual_GP)
         
     elif args.method=="msr":
         run_msr(method=args.method,

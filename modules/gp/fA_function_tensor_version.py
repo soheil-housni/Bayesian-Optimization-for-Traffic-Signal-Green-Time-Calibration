@@ -3,6 +3,7 @@ import sumolib
 import pandas as pd
 import torch
 from modules.sumo import ExtractRoutesGreenTimes
+from botorch.utils.transforms import unnormalize,normalize
 
 
 class UpdatedFAFunctionLinearRegresion():
@@ -11,6 +12,9 @@ class UpdatedFAFunctionLinearRegresion():
                  initial_tl_df,
                  net_file,
                  dtype=torch.double,
+                 bounds=None,
+                 residual_GP=False,
+                 residual_gp_model=None,
                  cycle_time=90,
                  scaling_loss_factor=1):
 
@@ -29,6 +33,11 @@ class UpdatedFAFunctionLinearRegresion():
         self.routes_green_time_extractor=ExtractRoutesGreenTimes(df_gt=self.df_gt,
                                                         net_file=self.net_file,
                                                         initial_tl_df=self.initial_tl_df)
+
+        self.residual_gp_model=residual_gp_model
+        self.residual_GP=residual_GP
+
+        self.bounds=bounds
         
 
 
@@ -42,6 +51,14 @@ class UpdatedFAFunctionLinearRegresion():
             #route_mse=(self.route_weights*torch.square((predicted_route_traveltime_values/self.scaling_loss_factor)-(self.route_traveltimes_true_values/self.scaling_loss_factor))).sum(dim=-1,keepdim=True)
             predicted_route_delay_factor_values=self.extract_route_delay_factor(x_init=x_init)
             route_mse=(self.route_weights*torch.square((predicted_route_delay_factor_values/self.scaling_loss_factor)-(self.route_delay_factor_true_values/self.scaling_loss_factor))).sum(dim=-1,keepdim=True)
+            if self.residual_gp_model is not None and self.residual_GP==True:
+                self.residual_gp_model.eval()
+                self.residual_gp_model.likelihood.eval()
+                x_norm=normalize(x_init,self.bounds)
+                with torch.no_grad():
+                        posterior = self.residual_gp_model.posterior(x_norm)
+                        predicted_mean = posterior.mean
+                        return route_mse+predicted_mean
             return route_mse
 
 
