@@ -116,6 +116,8 @@ class Only_fA_Linear_Regression(Kernel):
                  nu=None,
                  Y_train_mean=None,
                  Y_train_std=None,
+                 fA_train_mean=None,
+                 fA_train_std=None,
                  **kwargs):
 
         if nu:
@@ -129,6 +131,8 @@ class Only_fA_Linear_Regression(Kernel):
         self.rbf=rbf
         self.Y_train_mean=Y_train_mean
         self.Y_train_std=Y_train_std
+        self.fA_train_mean=fA_train_mean
+        self.fA_train_std=fA_train_std
 
 
     def forward(self, x1_init, x2_init, diag=False, **params):
@@ -143,19 +147,21 @@ class Only_fA_Linear_Regression(Kernel):
         x2_init_unormalized=x2_init_unormalized.to(torch.double)
 
 
-        Y_train_mean=-self.Y_train_mean
+        #Y_train_mean=-self.Y_train_mean
         
-        Y_train_std=self.Y_train_std
+        #Y_train_std=self.Y_train_std
         
 
         fA_x1=self.fA_function.fA(x1_init_unormalized)
         fA_x1=fA_x1.to(torch.double)
-        fA_x1=(fA_x1-Y_train_mean)/Y_train_std
+        #fA_x1=(fA_x1-Y_train_mean)/Y_train_std
+        fA_x1=(fA_x1-self.fA_train_mean)/self.fA_train_std
         fA_x1=fA_x1.to(torch.double)
 
         fA_x2=self.fA_function.fA(x2_init_unormalized)
         fA_x2=fA_x2.to(torch.double)
-        fA_x2=(fA_x2-Y_train_mean)/Y_train_std
+        #fA_x2=(fA_x2-Y_train_mean)/Y_train_std
+        fA_x2=(fA_x2-self.fA_train_mean)/self.fA_train_std
         fA_x2=fA_x2.to(torch.double)
         
 

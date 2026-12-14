@@ -51,7 +51,13 @@ class InitaliseGPModel():
             fA_train_std=fA_train_std))
 
         elif kernel_name=="only_fA_linear_regression":
-            covar_module = ScaleKernel(Only_fA_Linear_Regression(bounds=self.x_bounds,fA_function=self.fA_function,nu=self.nu,Y_train_mean=Y_train_mean,Y_train_std=Y_train_std))
+            covar_module = ScaleKernel(Only_fA_Linear_Regression(bounds=self.x_bounds,
+                                                                 fA_function=self.fA_function,
+                                                                 nu=self.nu,
+                                                                 Y_train_mean=Y_train_mean,
+                                                                 Y_train_std=Y_train_std,
+                                                                 fA_train_mean=fA_train_mean,
+                                                                 fA_train_std=fA_train_std))
 
         else:
             covar_module = ScaleKernel( MaternKernel(nu=self.nu))
