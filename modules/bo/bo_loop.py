@@ -275,7 +275,7 @@ class BOLoop():
                 while not is_feasible:
                     x1 = sobol.draw(1).to(dtype=self.dtype)
                     new_x = unnormalize(x1, self.bounds)
-                    if check_feasibility(new_x.cpu().detach().numpy().reshape(-1)):
+                    if check_feasibility(new_x.cpu().detach().numpy().reshape(-1),initial_tl_df=self.initial_tl_df):
                         is_feasible = True                        
             
             train_new_x=new_x.cpu().detach().numpy().reshape(-1)
