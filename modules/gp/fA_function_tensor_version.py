@@ -52,13 +52,12 @@ class UpdatedFAFunctionLinearRegresion():
             predicted_route_delay_factor_values=self.extract_route_delay_factor(x_init=x_init)
             route_mse=(self.route_weights*torch.square((predicted_route_delay_factor_values/self.scaling_loss_factor)-(self.route_delay_factor_true_values/self.scaling_loss_factor))).sum(dim=-1,keepdim=True)
             if self.residual_gp_model is not None and self.residual_GP==True:
-                self.residual_gp_model.eval()
-                self.residual_gp_model.likelihood.eval()
+                #self.residual_gp_model.eval()
+                #self.residual_gp_model.likelihood.eval()
                 x_norm=normalize(x_init,self.bounds)
-                with torch.no_grad():
-                        posterior = self.residual_gp_model.posterior(x_norm)
-                        predicted_mean = posterior.mean
-                        return route_mse+predicted_mean
+                posterior = self.residual_gp_model.posterior(x_norm)
+                predicted_mean = posterior.mean
+                return route_mse+predicted_mean
             return route_mse
 
 
