@@ -82,9 +82,9 @@ def run_vanilla(method,
     
     set_seed(rs)
 
-    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS_1000.csv")
-    df_gt=df_gt[df_gt["route_sum_length"]<=1000]
-    #df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS.csv")
+    #df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS_1000.csv")
+    #df_gt=df_gt[df_gt["route_sum_length"]<=1000]
+    df_gt=pd.read_csv(f"./gt_data/df_gt_dsf_{demand_scaling_factor}_InTAS.csv")
     df_gt["route"]=df_gt["route"].apply(ast.literal_eval)
     
     additional_xml_gt="./Ingolstadt Network/additional_gt.xml"
@@ -92,8 +92,8 @@ def run_vanilla(method,
     initial_tl_df=initial_tl_df.sort_values(by=["tl","state"])
 
     niter=30
-    init_df=torch.load(f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt",weights_only=False)
-    #init_df=torch.load(f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}.pt",weights_only=False)
+    #init_df=torch.load(f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}_1000.pt",weights_only=False)
+    init_df=torch.load(f"./initial_samples/init_df_{id_init_sample}_dsf_{demand_scaling_factor}.pt",weights_only=False)
     #init_df=init_df[:5]
     output_dir="BO_output/"
     dtype=torch.double
@@ -105,6 +105,7 @@ def run_vanilla(method,
         dtype=dtype
     )
 
+    """
 
     if scaled:
         if mean_hyperparameters:
@@ -140,16 +141,16 @@ def run_vanilla(method,
                 annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_rgp"
             else:
                 annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000"
-
-
-
     """
+
+
+
     if scaled:
         if mean_hyperparameters:
             if residual_GP:
-                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_mhp_rgp"
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_mhp_2_rgp"
             else:
-                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_mhp"
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_mhp_2"
         elif decreasing_weight:
             if residual_GP:
                 annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_dw_rgp"
@@ -165,9 +166,9 @@ def run_vanilla(method,
     else:
         if mean_hyperparameters:
             if residual_GP:
-                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_mhp_rgp"
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_mhp_2_rgp"
             else:
-                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_mhp"
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_mhp_2"
         elif decreasing_weight:
             if residual_GP:
                 annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_dw_rgp"
@@ -178,7 +179,7 @@ def run_vanilla(method,
                 annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_rgp"
             else:
                 annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}"
-    """
+
 
     net=sumolib.net.readNet("Ingolstadt Network/ingolstadt.net.xml")
     tl_ids=[tl.getID() for tl in net.getTrafficLights()]
