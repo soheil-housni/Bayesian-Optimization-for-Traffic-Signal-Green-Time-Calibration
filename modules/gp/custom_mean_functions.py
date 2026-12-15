@@ -47,8 +47,8 @@ class CustomMean(Mean):
     @property
     def alpha(self):
         if self.mean_hyperparameters:
-            return torch.nn.functional.sigmoid(self.raw_alpha)
-            #return torch.nn.functional.softplus(self.raw_alpha)
+            #return torch.nn.functional.sigmoid(self.raw_alpha)
+            return torch.nn.functional.softplus(self.raw_alpha)
         else:
             return
             
