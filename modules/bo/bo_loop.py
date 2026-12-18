@@ -14,7 +14,7 @@ from modules.msr import raasp_ic_generator
 from botorch.generation.sampling import BoltzmannSampling
 import traceback
 from modules.gp import UpdatedFAFunctionLinearRegresion,InitaliseGPModel
-
+from scipy.stats import spearmanr
 
 class BOLoop():
     def __init__(self,
@@ -150,7 +150,9 @@ class BOLoop():
 
             print(f"##### best_value={best_y} #####")
             print(f"Shape of train_X_norm is {train_X_norm.shape}")
-            weight=max(0.0, 1.0 - (i / self.niter))
+            #weight=max(0.0, 1.0 - (i / self.niter))
+            spearman,_=spearmanr(df["loss_estimate"].values.copy(),fA_values.cpu().detach().numpy().reshape(-1))
+            weight=np.clip(spearman-0.1,0,1)
             gp_model, gp_mll = self.gp_initializer.initialize_gp_model(train_X=train_X_norm,
                                                                        train_Y=train_Y,
                                                                        initial_length_scale_value=initial_length_scale_value,
