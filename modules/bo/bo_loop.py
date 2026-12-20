@@ -82,7 +82,11 @@ class BOLoop():
             "raw_fA_lengthscale":[],
             "alpha":[],
             "beta":[],
-            "raw_alpha":[]
+            "raw_alpha":[],
+            "raw_dw":[],
+            "dw":[],
+            "spearman":[],
+            "pearson":[]
         }
 
         if self.RAASP_sampler:
@@ -156,6 +160,8 @@ class BOLoop():
             weight=max(0.0, 1.0 - (i / self.niter))
             #weight=np.clip(pearson-0.1,0,1)
             #weight=np.clip(spearman-0.1,0,1)
+            hyperparams_dict["spearman"].append(spearman)
+            hyperparams_dict["pearson"].append(pearson)
             gp_model, gp_mll = self.gp_initializer.initialize_gp_model(train_X=train_X_norm,
                                                                        train_Y=train_Y,
                                                                        initial_length_scale_value=initial_length_scale_value,
@@ -186,6 +192,10 @@ class BOLoop():
                         hyperparams_dict["raw_alpha"].append(gp_model.mean_module.raw_alpha)
                         hyperparams_dict["alpha"].append(gp_model.mean_module.alpha)
                         hyperparams_dict["beta"].append(gp_model.mean_module.raw_beta)
+                    
+                    if decreasing_weight_mhp:
+                        hyperparams_dict["raw_dw"].append(gp_model.mean_module.raw_dw)
+                        hyperparams_dict["dw"].append(gp_model.mean_module.dw)
             try:
                 fit_gpytorch_mll(gp_mll)
                 hyperparams_dict["raw_lengthscale"].append(gp_model.covar_module.base_kernel.raw_lengthscale)
@@ -204,6 +214,9 @@ class BOLoop():
                         hyperparams_dict["raw_alpha"].append(gp_model.mean_module.raw_alpha)
                         hyperparams_dict["alpha"].append(gp_model.mean_module.alpha)
                         hyperparams_dict["beta"].append(gp_model.mean_module.raw_beta)
+                    if decreasing_weight_mhp:
+                        hyperparams_dict["raw_dw"].append(gp_model.mean_module.raw_dw)
+                        hyperparams_dict["dw"].append(gp_model.mean_module.dw)
                 
                 
             except Exception as e:
