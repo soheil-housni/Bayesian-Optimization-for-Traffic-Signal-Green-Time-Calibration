@@ -65,7 +65,8 @@ class BOLoop():
                  initial_length_scale_value=0.6931,
                  mean_hyperparameters=False,
                  decreasing_weight=False,
-                 residual_GP=False
+                 residual_GP=False,
+                 decreasing_weight_mhp=False
                  ):
 
         best_value = []
@@ -166,7 +167,8 @@ class BOLoop():
                                                                        fA_train_std=fA_train_std,
                                                                        mean_hyperparameters=mean_hyperparameters,
                                                                        decreasing_weight=decreasing_weight,
-                                                                       weight=weight)
+                                                                       weight=weight,
+                                                                       decreasing_weight_mhp=decreasing_weight_mhp)
             if i==0:
                 hyperparams_dict["raw_lengthscale"].append(gp_model.covar_module.base_kernel.raw_lengthscale)
                 hyperparams_dict["lengthscale"].append(gp_model.covar_module.base_kernel.lengthscale)

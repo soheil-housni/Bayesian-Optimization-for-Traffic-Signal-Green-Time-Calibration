@@ -32,6 +32,7 @@ class InitaliseGPModel():
                             fA_train_std=None,
                             mean_hyperparameters=False,
                             decreasing_weight=False,
+                            decreasing_weight_mhp=False,
                             weight=1):
 
         likelihood = GaussianLikelihood(noise_constraint=Interval(1e-8, 1e-3))
@@ -74,7 +75,8 @@ class InitaliseGPModel():
             fA_train_std=fA_train_std,
             mean_hyperparameters=mean_hyperparameters,
             decreasing_weight=decreasing_weight,
-            weight=weight)
+            weight=weight,
+            decreasing_weight_mhp=decreasing_weight_mhp)
         else:
             mean_module=ConstantMean()
 
