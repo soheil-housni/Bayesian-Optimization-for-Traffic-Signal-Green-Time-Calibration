@@ -115,9 +115,9 @@ def run_vanilla(method,
                 annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_mhp"
         elif decreasing_weight:
             if residual_GP:
-                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_dw_rgp"
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_dw_hp_rgp"
             else:
-                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_dw"
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_dw_hp"
         else:
             if residual_GP:
                 annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_rgp"
@@ -133,9 +133,9 @@ def run_vanilla(method,
                 annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_mhp"
         elif decreasing_weight:
             if residual_GP:
-                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_dw_rgp"
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_dw_hp_rgp"
             else:
-                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_dw"
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_dw_hp"
         else:
             if residual_GP:
                 annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_5_rgp"
@@ -249,7 +249,7 @@ def run_vanilla(method,
                          mean_hyperparameters=mean_hyperparameters,
                          decreasing_weight=decreasing_weight,
                          residual_GP=residual_GP,
-                         decreasing_weight_mhp=False)
+                         decreasing_weight_mhp=True)
 
 
 
