@@ -69,7 +69,7 @@ class UpdatedFAFunctionLinearRegresion():
     def extract_route_delay_factor(self,x_init):
          predictors=self.predictors_generation(x_init)
          predicted_route_delay_factor_values=self.linear_regression_model(predictors)
-         predicted_route_delay_factor_values = torch.clamp(predicted_route_delay_factor_values, min=1)
+         #predicted_route_delay_factor_values = torch.clamp(predicted_route_delay_factor_values, min=1)
          return predicted_route_delay_factor_values
         
 
