@@ -115,9 +115,9 @@ def run_vanilla(method,
                 annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp"
         elif decreasing_weight:
             if residual_GP:
-                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_spear_rgp"
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_pears_rgp"
             else:
-                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_spear"
+                annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_pears"
         else:
             if residual_GP:
                 annotation=f"ls_{initial_length_scale_value}scaled_is{id_init_sample}_dsf{demand_scaling_factor}_1000_rgp"
@@ -133,9 +133,9 @@ def run_vanilla(method,
                 annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_mhp"
         elif decreasing_weight:
             if residual_GP:
-                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_spear_rgp"
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_pears_rgp"
             else:
-                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_spear"
+                annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_dw_pears"
         else:
             if residual_GP:
                 annotation=f"ls_{initial_length_scale_value}_is{id_init_sample}_dsf{demand_scaling_factor}_1000_rgp"
