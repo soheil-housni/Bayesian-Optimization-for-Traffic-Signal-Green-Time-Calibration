@@ -157,9 +157,9 @@ class BOLoop():
             print(f"Shape of train_X_norm is {train_X_norm.shape}")
             spearman,_=spearmanr(df["loss_estimate"].values.copy(),fA_values.cpu().detach().numpy().reshape(-1))
             pearson,_=pearsonr(df["loss_estimate"].values.copy(),fA_values.cpu().detach().numpy().reshape(-1))
-            weight=max(0.0, 1.0 - (i / self.niter))
+            #weight=max(0.0, 1.0 - (i / self.niter))
             #weight=np.clip(pearson-0.1,0,1)
-            #weight=np.clip(spearman-0.1,0,1)
+            weight=np.clip(spearman-0.1,0,1)
             hyperparams_dict["spearman"].append(spearman)
             hyperparams_dict["pearson"].append(pearson)
             gp_model, gp_mll = self.gp_initializer.initialize_gp_model(train_X=train_X_norm,
